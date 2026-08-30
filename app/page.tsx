@@ -5,6 +5,7 @@ import { Navigation } from "@/components/navigation"
 import { ComponentLoader } from "@/components/component-loader"
 import { Hero } from "@/components/hero"
 import { SiteFooter } from "@/components/site-footer"
+import { Ticker } from "@/components/ticker"
 
 /* El hero se importa en directo: es lo primero que se ve y meterlo en un
    Suspense solo garantizaba un parpadeo por encima de la mitad de la página.
@@ -25,6 +26,7 @@ export default function Home() {
             (se fueron los 17 badges externos y las fotos de stock). El
             componente sigue en components/retro-loader.tsx si se quiere volver. */}
         <Hero />
+        <Ticker />
 
         <Suspense fallback={<ComponentLoader name="sobre mí" />}>
           <About />

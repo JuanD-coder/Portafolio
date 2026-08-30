@@ -41,9 +41,7 @@ export function Hero() {
               <Terminal className="h-4 w-4 text-mag" aria-hidden="true" />
               <span>boot: {profile.handle}</span>
             </div>
-            <span className="hidden text-sm font-bold tracking-[0.2em] text-cyan sm:block">
-              disponible
-            </span>
+            <span className="badge hidden sm:inline-block">disponible</span>
           </div>
 
           {/* Identidad */}
@@ -61,6 +59,9 @@ export function Hero() {
                 <br />
                 David
               </h1>
+              <p className="mt-3 text-lg text-dim" aria-hidden="true">
+                {profile.kana}
+              </p>
               <p className="mt-5 inline-block bg-line px-3 py-1.5 text-sm font-bold uppercase tracking-[0.15em] text-black">
                 {profile.role}
               </p>
@@ -82,7 +83,10 @@ export function Hero() {
                   ["lrn", "React · Python"],
                 ].map(([k, v]) => (
                   <div key={k} className="flex gap-3">
-                    <dt className="w-12 shrink-0 font-bold uppercase text-mag">{k}</dt>
+                    <dt className="flex w-16 shrink-0 items-center gap-2 font-bold uppercase text-mag">
+                      <span aria-hidden="true" className="diamond" data-filled />
+                      {k}
+                    </dt>
                     <dd className="text-dim">{v}</dd>
                   </div>
                 ))}
@@ -110,10 +114,10 @@ export function Hero() {
 
         <p className="mt-4 flex items-center justify-between bg-line px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-black">
           <span>{profile.location} · abierto a proyectos</span>
-          <span aria-hidden="true" className="flex gap-1.5">
-            <span className="h-3 w-3 bg-mag" />
-            <span className="h-3 w-3 bg-cyan" />
-            <span className="h-3 w-3 bg-black" />
+          <span aria-hidden="true" className="flex items-center gap-2 text-black">
+            <span className="diamond" data-filled />
+            <span className="diamond" data-filled />
+            <span className="diamond" />
           </span>
         </p>
       </div>

@@ -10,8 +10,14 @@
 export const profile = {
   handle: "JuanD-coder",
   name: "Juan David",
+  /** El handle en katakana. kimu firma como キム junto a su nick latino; es
+   *  su guiño más discreto y el que no cansa a la segunda visita. */
+  kana: "フアン",
   role: "Android & Spring Boot",
   location: "Colombia",
+  // TODO: año en que empezaste a programar. De aquí sale el "nivel" de la
+  // ficha, que se calcula solo en vez de quedarse desactualizado.
+  codingSince: 2021,
   // TODO: reemplazar por el correo real.
   email: "tu@email.com",
   github: "https://github.com/JuanD-coder",
@@ -30,6 +36,26 @@ export const bio = [
   "Construyo aplicaciones Android nativas y las APIs que las alimentan.",
   "Mi terreno es el ecosistema Android: Kotlin, Jetpack Compose y arquitecturas que sobreviven al crecimiento de la app. Del lado del servidor trabajo con Spring Boot y Java, porque una app móvil sólida rara vez termina en el dispositivo.",
   "Trabajo desde Colombia, en Arch Linux, con preferencia por MVVM, código tipado y las cosas hechas una sola vez y bien.",
+] as const
+
+/** Bloque de stats de la ficha. Vocabulario de rol, datos reales: el "nivel"
+ *  son los años programando y se calcula, no se escribe a mano. */
+export const stats = (): ReadonlyArray<[string, string]> => [
+  ["nick", profile.kana],
+  ["nivel", String(new Date().getFullYear() - profile.codingSince)],
+  ["clase", "Android"],
+  ["subclase", "Backend JVM"],
+  ["base", profile.location],
+]
+
+/** Texto de la cinta. Se repite dos veces en el DOM para que el bucle empalme. */
+export const tickerItems = [
+  "abierto a proyectos",
+  "android nativo",
+  "kotlin · jetpack compose",
+  "spring boot · java",
+  "arch linux",
+  profile.location,
 ] as const
 
 /** Lectura tipo `neofetch`: el formato nativo de quien vive en una terminal. */

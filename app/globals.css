@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Departure Mono — Helena Zhang, SIL OFL 1.1.
+   Es la cara de kimu-underground y la razón de que su texto se lea como una
+   terminal de verdad y no como una fuente de sistema. Licencia completa en
+   /public/fonts/DepartureMono-LICENSE.txt */
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /* ============================================================
    PORTAFOLIO JUAND — "TERMINAL BOOT"
    Paleta y tipografía únicas del proyecto. No hay tailwind.config.js:
@@ -19,6 +30,9 @@
   --mag: #f04fb4;    /* acento primario — 6:1 sobre --void */
   --cyan: #4fe3e3;   /* acento secundario — 12:1 sobre --void */
   --dim: #a099b0;    /* texto secundario — 7:1 sobre --void (AAA) */
+  --volt: #ffe500;   /* amarillo de sistema. El brutalismo pide un primario
+                        puro: aquí solo marca chapas y avisos, nunca texto
+                        corrido. 16:1 sobre --void */
 
   /* --- Escala estructural del brutalismo ---
      2px es ahora el grosor por defecto (era 4px en todas partes). El 4px
@@ -72,9 +86,16 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-mono-face), ui-monospace, "Courier New", monospace;
-  --font-mono: var(--font-mono-face), ui-monospace, "Courier New", monospace;
+  /* Tres voces, como en kimu (Departure Mono / Chicago 12 / Vergilia):
+     - sans/mono: Departure Mono. La cara por defecto de toda la interfaz.
+     - display:   Pixelify Sans, para los títulos.
+     - read:      JetBrains Mono, reservada para los párrafos largos.
+       Departure es un pixel font: brilla en etiquetas y datos, pero castiga
+       un párrafo de cinco líneas. Ahí manda la legibilidad. */
+  --font-sans: "Departure Mono", var(--font-mono-face), ui-monospace, monospace;
+  --font-mono: "Departure Mono", var(--font-mono-face), ui-monospace, monospace;
   --font-display: var(--font-display-face), "Pixelify Sans", sans-serif;
+  --font-read: var(--font-mono-face), ui-monospace, "Courier New", monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -103,6 +124,7 @@
   --color-mag: var(--mag);
   --color-cyan: var(--cyan);
   --color-dim: var(--dim);
+  --color-volt: var(--volt);
 
   --radius-sm: 0px;
   --radius-md: 0px;
@@ -149,6 +171,13 @@
     background: var(--mag);
     color: #fff;
   }
+}
+
+/* Párrafos largos. Departure Mono es la cara del sitio, pero es un pixel
+   font: castiga un bloque de cinco líneas. Aquí manda la legibilidad. */
+.reading {
+  font-family: var(--font-read);
+  line-height: var(--leading);
 }
 
 /* ============================================================
@@ -222,6 +251,157 @@
 
 .panel[data-weight="loud"] {
   box-shadow: var(--drop) var(--drop) 0 var(--mag);
+}
+
+/* ------------------------------------------------------------
+   ROMBO
+   La forma con firma de kimu-underground: aparece en su separador, en sus
+   viñetas y en su medidor de ranuras. Sustituye a los cuadraditos genéricos.
+   Puro CSS, sin SVG: un cuadrado girado 45°.
+   ------------------------------------------------------------ */
+.diamond {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.diamond[data-filled] {
+  background: currentColor;
+}
+
+/* Separador línea — rombo — línea, tal cual el Separator.svelte de kimu. */
+.sep {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--dim);
+}
+
+.sep::before,
+.sep::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: currentColor;
+}
+
+/* ------------------------------------------------------------
+   BLOQUE DE STATS
+   `etiqueta : valor` con los dos puntos centrados y el valor alineado a la
+   derecha. Es el grid de tres columnas de CharacterStats.svelte, y es lo que
+   hace que una lista de datos lea como una ficha en lugar de como una tabla.
+   ------------------------------------------------------------ */
+.stats > * {
+  display: grid;
+  grid-template-columns: 1fr min-content 1fr;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.stats > * > :last-child {
+  text-align: right;
+}
+
+/* ------------------------------------------------------------
+   SPRITE DE HOVER
+   En kimu, pasar por encima de una red saca una estrella de Mario en la
+   esquina. Es su toque de anime: un adorno que solo existe al interactuar.
+   Aquí es un rombo girando, para no depender de un GIF ajeno.
+   ------------------------------------------------------------ */
+.sprite-host {
+  position: relative;
+}
+
+.sprite-host > .sprite {
+  position: absolute;
+  top: -0.85rem;
+  right: -0.85rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  display: none;
+  background: var(--volt);
+  /* Destello de cuatro puntas. Es la forma, no un GIF: escala sin pixelarse
+     y se tiñe con la paleta. */
+  clip-path: polygon(
+    50% 0%, 61% 39%, 100% 50%, 61% 61%,
+    50% 100%, 39% 61%, 0% 50%, 39% 39%
+  );
+}
+
+.sprite-host:hover > .sprite,
+.sprite-host:focus-visible > .sprite {
+  display: block;
+  animation: sprite-spin 1.2s linear infinite;
+}
+
+@keyframes sprite-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------
+   CHAPA DE SISTEMA
+   Etiqueta dura en amarillo puro. Es el gesto más brutalista de la página:
+   un primario sin matices, sin radio, sin transición.
+   ------------------------------------------------------------ */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  background: var(--volt);
+  color: #000;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------
+   CINTA
+   Franja de texto que se desplaza. Web brutalista de manual, y el sitio
+   entero ya está encuadrado como una máquina: es su barra de estado.
+   ------------------------------------------------------------ */
+.ticker {
+  overflow: hidden;
+  border-block: var(--rule) solid var(--line);
+  background: var(--volt);
+  color: #000;
+}
+
+.ticker > div {
+  display: flex;
+  width: max-content;
+  animation: ticker 34s linear infinite;
+}
+
+.ticker span {
+  padding: 0.35rem 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker > div {
+    animation: none;
+  }
+  .sprite-host:hover > .sprite {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------

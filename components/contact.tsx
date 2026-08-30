@@ -10,10 +10,34 @@ export function Contact() {
   const ref = useReveal<HTMLElement>()
 
   const nodes = [
-    { label: "GitHub", value: profile.github.replace("https://", ""), href: profile.github, Icon: Github },
-    { label: "LinkedIn", value: profile.linkedin.replace("https://", ""), href: profile.linkedin, Icon: Linkedin },
-    { label: "Correo", value: profile.email, href: `mailto:${profile.email}`, Icon: Mail },
-    { label: "CV", value: "Descargar PDF", href: profile.resume, Icon: FileText },
+    {
+      label: "GitHub",
+      value: profile.github.replace("https://", ""),
+      href: profile.github,
+      Icon: Github,
+      fill: "var(--cyan)",
+    },
+    {
+      label: "LinkedIn",
+      value: profile.linkedin.replace("https://", ""),
+      href: profile.linkedin,
+      Icon: Linkedin,
+      fill: "var(--mag)",
+    },
+    {
+      label: "Correo",
+      value: profile.email,
+      href: `mailto:${profile.email}`,
+      Icon: Mail,
+      fill: "var(--volt)",
+    },
+    {
+      label: "CV",
+      value: "Descargar PDF",
+      href: profile.resume,
+      Icon: FileText,
+      fill: "var(--line)",
+    },
   ]
 
   return (
@@ -25,11 +49,11 @@ export function Contact() {
       <SectionHeader command="ping ./contact" title="Contacto" accent="cyan" />
 
       <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-6" data-reveal>
+        <div className="lg:col-span-5" data-reveal>
           <h3 className="font-display text-3xl font-bold uppercase leading-tight text-white sm:text-4xl">
             ¿Empezamos algo?
           </h3>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-dim">
+          <p className="reading mt-5 max-w-md text-base text-dim">
             Estoy disponible para trabajo de desarrollo Android y backend con Spring Boot.
             Escríbeme y te respondo con lo que necesito saber para darte una estimación.
           </p>
@@ -41,46 +65,56 @@ export function Contact() {
             <Mail className="h-5 w-5" aria-hidden="true" />
             Escribir un correo
           </a>
-          <p className="mt-3 text-sm text-dim caret">{profile.email}</p>
+          <p className="caret mt-3 text-sm text-dim">{profile.email}</p>
         </div>
 
+        {/* Cada red es una tarjeta con borde duro: icono, nombre y destino.
+            El relleno sube al pasar por encima y un rombo aparece girando en
+            la esquina — es la estrella de Mario de kimu, que solo existe
+            mientras interactúas. */}
         <ul
-          className="lg:col-span-6"
+          className="grid gap-4 sm:grid-cols-2 lg:col-span-7"
           data-reveal
           style={{ "--reveal-delay": "100ms" } as CSSProperties}
         >
-          {nodes.map(({ label, value, href, Icon }) => {
+          {nodes.map(({ label, value, href, Icon, fill }) => {
             const pending = isPlaceholder(href)
-            const content = (
+            const body = (
               <>
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span className="flex-1">
-                  <span className="block text-sm font-bold uppercase tracking-[0.15em]">{label}</span>
-                  <span className="block text-base">{pending ? "Pendiente" : value}</span>
-                </span>
-                {!pending && (
-                  <span aria-hidden="true" className="text-lg opacity-0 transition-opacity group-hover:opacity-100">
-                    →
+                <Icon className="h-8 w-8 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-xl font-bold uppercase leading-none">
+                    {label}
                   </span>
-                )}
+                  <span className="mt-1 block truncate text-sm">
+                    {pending ? "Pendiente" : value}
+                  </span>
+                </span>
               </>
             )
 
+            if (pending) {
+              return (
+                <li key={label}>
+                  <span className="flex h-full items-center gap-4 border-2 border-dashed border-border p-4 text-dim">
+                    {body}
+                  </span>
+                </li>
+              )
+            }
+
             return (
-              <li key={label} className="border-b border-border first:border-t">
-                {pending ? (
-                  <span className="flex items-center gap-4 px-1 py-5 text-dim">{content}</span>
-                ) : (
-                  <a
-                    href={href}
-                    target={href.startsWith("http") ? "_blank" : undefined}
-                    rel="noopener noreferrer"
-                    className="fill-up group flex items-center gap-4 px-3 py-5 text-white hover:text-black"
-                    style={{ "--fill-color": "var(--cyan)" } as CSSProperties}
-                  >
-                    {content}
-                  </a>
-                )}
+              <li key={label}>
+                <a
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="fill-up sprite-host flex h-full items-center gap-4 border-2 border-line p-4 text-white hover:text-black"
+                  style={{ "--fill-color": fill } as CSSProperties}
+                >
+                  {body}
+                  <span aria-hidden="true" className="sprite" />
+                </a>
               </li>
             )
           })}

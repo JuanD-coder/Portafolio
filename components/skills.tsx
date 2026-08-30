@@ -5,8 +5,29 @@ import { AndroidMascot } from "./android-mascot"
 import { useReveal } from "@/hooks/use-reveal"
 import { learning, skillGroups } from "@/lib/content"
 
+/**
+ * Medidor de ranuras, calcado del Spells.svelte de kimu: rombos rellenos
+ * para lo ocupado, huecos para lo libre. Da una lectura de un vistazo que
+ * un número suelto no da.
+ */
+function Slots({ used, total }: { used: number; total: number }) {
+  return (
+    <span className="flex shrink-0 items-center gap-1" aria-label={`${used} de ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="diamond text-cyan"
+          {...(i < used ? { "data-filled": "" } : {})}
+        />
+      ))}
+    </span>
+  )
+}
+
 export function Skills() {
   const ref = useReveal<HTMLElement>()
+  const most = Math.max(...skillGroups.map((g) => g.items.length))
 
   return (
     <section
@@ -27,18 +48,16 @@ export function Skills() {
       <div className="bento" data-reveal>
         {skillGroups.map((group) => (
           <div key={group.label} data-span={group.span}>
-            <h3 className="flex items-baseline justify-between gap-3">
-              <span className="font-display text-xl font-bold uppercase text-white">
-                {group.label}
-              </span>
-              <span className="shrink-0 text-sm text-dim">{group.items.length}</span>
-            </h3>
-            <p className="mt-1 text-sm text-dim">{group.hint}</p>
+            <div className="flex items-center justify-between gap-3">
+              <span className="badge">{group.label}</span>
+              <Slots used={group.items.length} total={most} />
+            </div>
+            <p className="mt-3 text-sm text-dim">{group.hint}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {group.items.map((item) => (
                 <li
                   key={item}
-                  className="fill-up border-2 border-border px-2.5 py-1 text-sm font-medium text-white hover:border-mag hover:text-black"
+                  className="fill-up border-2 border-border px-2.5 py-1 text-sm font-bold text-white hover:border-mag hover:text-black"
                 >
                   {item}
                 </li>
@@ -47,17 +66,26 @@ export function Skills() {
           </div>
         ))}
 
-        {/* Ranura de aprendizaje: borde discontinuo porque todavía no está
-            equipado. La diferencia de tratamiento hace el trabajo, sin
-            necesidad de explicarla. */}
+        {/* Ranura de aprendizaje: borde discontinuo y rombos huecos porque
+            todavía no está equipado. La diferencia de tratamiento hace el
+            trabajo, sin necesidad de explicarla. */}
         <div data-span="wide half">
-          <h3 className="font-display text-xl font-bold uppercase text-mag">Sin equipar</h3>
-          <p className="mt-1 text-sm text-dim">Aprendiendo ahora mismo</p>
+          <div className="flex items-center justify-between gap-3">
+            <span className="badge" style={{ background: "var(--mag)", color: "#0b090f" }}>
+              sin equipar
+            </span>
+            <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
+              {learning.map((l) => (
+                <span key={l} className="diamond text-mag" />
+              ))}
+            </span>
+          </div>
+          <p className="mt-3 text-sm text-dim">Aprendiendo ahora mismo</p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {learning.map((item) => (
               <li
                 key={item}
-                className="border-2 border-dashed border-mag/60 px-2.5 py-1 text-sm font-medium text-mag"
+                className="border-2 border-dashed border-mag/60 px-2.5 py-1 text-sm font-bold text-mag"
               >
                 {item}
               </li>

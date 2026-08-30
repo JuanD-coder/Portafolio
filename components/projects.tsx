@@ -96,15 +96,13 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
                 {project.title}
               </h3>
             </div>
-            <span className="shrink-0 bg-line px-2 py-1 text-xs font-bold text-black">
-              {String(index + 1).padStart(2, "0")}
-            </span>
+            <span className="badge shrink-0">{String(index + 1).padStart(2, "0")}</span>
           </div>
 
           <p className="mt-5 border-l-4 border-cyan pl-4 text-lg font-medium leading-snug text-white">
             {project.summary}
           </p>
-          <p className="mt-4 text-base leading-relaxed text-dim">{project.detail}</p>
+          <p className="reading mt-4 text-base text-dim">{project.detail}</p>
 
           <ul className="mt-6 flex flex-wrap gap-2">
             {project.stack.map((tech) => (

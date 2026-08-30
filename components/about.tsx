@@ -2,10 +2,11 @@
 
 import { SectionHeader } from "./section-header"
 import { useReveal } from "@/hooks/use-reveal"
-import { bio, fetchData, patterns, profile } from "@/lib/content"
+import { bio, fetchData, patterns, profile, stats } from "@/lib/content"
 
 export function About() {
   const ref = useReveal<HTMLElement>()
+  const rows = stats()
 
   return (
     <section
@@ -16,13 +17,35 @@ export function About() {
       <SectionHeader command="cat ficha.txt" title="Ficha" note="Quién escribe el código" />
 
       {/* Bento: los módulos tienen pesos distintos y los huecos del grid
-          quedan a la vista como reglas. La bio ocupa el bloque grande; el
-          resto son celdas de datos. */}
+          quedan a la vista como reglas. */}
       <div className="bento" data-reveal>
+        {/* Bloque de stats, calcado del CharacterStats de kimu: dos puntos
+            centrados, valor a la derecha. */}
+        <div data-span="half" className="flex flex-col">
+          <span className="badge self-start">stats</span>
+          <p className="mt-4 font-display text-3xl font-bold uppercase leading-none text-white">
+            {profile.name}
+          </p>
+          <div className="stats mt-5 text-sm">
+            {rows.map(([k, v]) => (
+              <div key={k}>
+                <b className="font-bold text-cyan">{k}</b>
+                <span aria-hidden="true" className="text-dim">
+                  :
+                </span>
+                <span className="text-white">{v}</span>
+              </div>
+            ))}
+          </div>
+          <p className="sep mt-auto pt-6 text-xs">
+            <span aria-hidden="true" className="diamond" data-filled />
+          </p>
+        </div>
+
         <div data-span="wide half tall">
-          <h3 className="font-display text-xl font-bold uppercase text-mag">Resumen</h3>
+          <span className="badge self-start">resumen</span>
           <p className="mt-4 font-display text-2xl leading-tight text-white sm:text-3xl">{bio[0]}</p>
-          <div className="mt-5 space-y-4 text-base leading-relaxed text-dim">
+          <div className="reading mt-5 space-y-4 text-base text-dim">
             {bio.slice(1).map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -30,17 +53,11 @@ export function About() {
         </div>
 
         <div data-span="half">
-          <h3 className="font-display text-xl font-bold uppercase text-cyan">Clase</h3>
-          <p className="mt-3 text-lg font-bold text-white">{profile.role}</p>
-          <p className="mt-1 text-sm text-dim">Base: {profile.location}</p>
-        </div>
-
-        <div data-span="half">
-          <h3 className="font-display text-xl font-bold uppercase text-cyan">Enfoque</h3>
-          <ul className="mt-3 space-y-1.5 text-sm text-dim">
+          <span className="badge">enfoque</span>
+          <ul className="mt-4 space-y-2 text-sm text-dim">
             {patterns.map((p) => (
-              <li key={p} className="flex gap-2">
-                <span aria-hidden="true" className="mt-1.5 h-1 w-1 shrink-0 bg-mag" />
+              <li key={p} className="flex items-start gap-2.5">
+                <span aria-hidden="true" className="diamond mt-1 shrink-0 text-mag" data-filled />
                 {p}
               </li>
             ))}
@@ -49,8 +66,8 @@ export function About() {
 
         {/* neofetch: el formato en el que un usuario de Arch se presenta. */}
         <div data-span="wide full">
-          <h3 className="font-display text-xl font-bold uppercase text-cyan">Equipo</h3>
-          <p className="mt-2 text-sm font-bold text-mag">
+          <span className="badge">equipo</span>
+          <p className="mt-3 text-sm font-bold text-mag">
             {profile.handle.toLowerCase()}
             <span className="text-white">@</span>
             <span className="text-cyan">arch</span>
@@ -64,7 +81,7 @@ export function About() {
             ))}
           </dl>
           <ul aria-hidden="true" className="mt-4 flex gap-1.5">
-            {["#0b090f", "#ff4d4d", "#3ddc84", "#ffd23f", "#4285f4", "#f04fb4", "#4fe3e3", "#ede9f2"].map(
+            {["#0b090f", "#ff4d4d", "#3ddc84", "#ffe500", "#4285f4", "#f04fb4", "#4fe3e3", "#ede9f2"].map(
               (c) => (
                 <li key={c} className="h-4 w-4 border border-border" style={{ background: c }} />
               ),
