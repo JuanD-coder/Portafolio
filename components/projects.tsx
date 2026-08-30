@@ -46,13 +46,18 @@ function Preview({ project }: { project: Project }) {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col overflow-hidden border-4 border-line bg-void">
-      <div className="flex h-6 shrink-0 items-center justify-between border-b-2 border-line bg-line px-2 text-[0.7rem] font-bold uppercase text-black">
+    <figure className="window w-full max-w-sm">
+      <figcaption>
         <span>{project.slug}</span>
-        <span aria-hidden="true">×</span>
-      </div>
-      <div className="aspect-[16/10] w-full overflow-hidden">{screen}</div>
-    </div>
+        {/* Los tres controles de ventana, como en kimu-underground. */}
+        <span aria-hidden="true" className="flex items-center gap-1.5 text-sm leading-none">
+          <span>—</span>
+          <span>▢</span>
+          <span>✕</span>
+        </span>
+      </figcaption>
+      <div className="window-body aspect-[16/10] w-full bg-void">{screen}</div>
+    </figure>
   )
 }
 

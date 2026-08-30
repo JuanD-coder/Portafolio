@@ -75,7 +75,8 @@ export function Contact() {
                     href={href}
                     target={href.startsWith("http") ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 px-1 py-5 text-white transition-colors hover:text-cyan"
+                    className="fill-up group flex items-center gap-4 px-3 py-5 text-white hover:text-black"
+                    style={{ "--fill-color": "var(--cyan)" } as CSSProperties}
                   >
                     {content}
                   </a>

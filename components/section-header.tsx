@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react"
+
 /**
  * Encabezado de sección. El mismo bloque estaba copiado en cuatro archivos
  * con variaciones accidentales; aquí hay una sola versión.
@@ -17,7 +19,7 @@ export function SectionHeader({
   accent?: "mag" | "cyan"
 }) {
   return (
-    <header className="mb-10 border-b-2 border-line pb-3" data-reveal>
+    <header className="mb-10" data-reveal>
       <p className="text-sm font-bold tracking-[0.2em] text-dim">
         <span className={accent === "cyan" ? "text-cyan" : "text-mag"}>$</span> {command}
       </p>
@@ -32,6 +34,13 @@ export function SectionHeader({
           <p className="pb-1 text-sm text-dim">{note}</p>
         )}
       </div>
+      {/* Regla de guiones medidos en lugar de un borde sólido: marca la
+          separación sin sumar otra línea gruesa a la página. */}
+      <div
+        aria-hidden="true"
+        className="rule-dash mt-3"
+        style={{ "--dash-color": accent === "cyan" ? "var(--cyan)" : "var(--mag)" } as CSSProperties}
+      />
     </header>
   )
 }

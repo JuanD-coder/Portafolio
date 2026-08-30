@@ -21,6 +21,27 @@
   --rule-thin: 2px;
   --drop: 8px;              /* desplazamiento de sombra sólida */
 
+  /* --- Movimiento ---
+     Tomado de 109ichiki.com, que tokeniza sus curvas en lugar de improvisarlas
+     por componente. `--dur-hover: 0s` es deliberado: en un sistema de bordes
+     duros el hover responde en el mismo frame, sin easing. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-transform: 0.4s;    /* desplazamientos y revelados */
+  --dur-material: 0.15s;    /* cambios de color y superficie */
+  --dur-hover: 0s;          /* el hover es instantáneo */
+
+  /* --- Escala tipográfica ---
+     Una escala fija, no tamaños ad hoc por sección. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-md: 1.1875rem;
+  --text-lg: 1.525rem;
+  --text-xl: 2.1375rem;
+  --text-2xl: 3.5625rem;
+  --leading: 1.75;
+
   /* --- Tokens semánticos consumidos por Tailwind (@theme inline) --- */
   --background: var(--void);
   --foreground: #f2f2f4;
@@ -197,6 +218,50 @@
   box-shadow: var(--drop) var(--drop) 0 var(--mag);
 }
 
+/* Regla de guiones. En 109ichiki el separador no es un borde punteado del
+   navegador sino un repeating-linear-gradient con guión y hueco medidos:
+   se controla el ritmo exacto, y se mantiene a cualquier tamaño. */
+.rule-dash {
+  height: 2px;
+  border: 0;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--dash-color, var(--border)) 0,
+    var(--dash-color, var(--border)) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+/* Ventana con barra de título. Es la primitiva de kimu-underground:
+   la barra va rellena del color de borde y el contenido cuelga de ella
+   sin borde superior, de modo que las dos piezas leen como una sola. */
+.window {
+  display: flex;
+  flex-direction: column;
+}
+
+.window > figcaption,
+.window > .window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  background: var(--line);
+  color: #000;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.window > .window-body {
+  border: var(--rule-thin) solid var(--line);
+  border-top: 0;
+  overflow: hidden;
+}
+
 /* Etiqueta de esquina — el tic estructural del sistema. */
 .tag {
   position: absolute;
@@ -221,7 +286,11 @@
 .btn-hard {
   border: var(--rule-thin) solid var(--line);
   box-shadow: 6px 6px 0 var(--mag);
-  transition: background-color 160ms, color 160ms, transform 80ms, box-shadow 80ms;
+  transition:
+    background-color var(--dur-hover),
+    color var(--dur-hover),
+    transform 80ms var(--ease-out-quint),
+    box-shadow 80ms var(--ease-out-quint);
 }
 
 .btn-hard:hover {
@@ -241,6 +310,22 @@
 .btn-hard[data-accent="cyan"]:hover {
   background: var(--cyan);
   color: #000;
+}
+
+/* Relleno que sube desde abajo al pasar por encima.
+   De kimu-underground: en lugar de conmutar el color de fondo de golpe,
+   desplaza un degradado ya pintado. Cuesta lo mismo y se lee mucho mejor. */
+.fill-up {
+  background-image: linear-gradient(transparent, var(--fill-color, var(--mag)));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0;
+  transition: background-size var(--dur-material) var(--ease-out-quint);
+}
+
+.fill-up:hover,
+.fill-up:focus-visible {
+  background-size: 100% 100%;
 }
 
 /* Título de sección: la sombra sólida es la firma tipográfica. */
@@ -263,7 +348,7 @@
 }
 
 [data-reveal="in"] {
-  animation: reveal 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: reveal var(--dur-transform) var(--ease-out-expo) forwards;
   animation-delay: var(--reveal-delay, 0ms);
 }
 
