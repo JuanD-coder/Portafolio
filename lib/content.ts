@@ -25,6 +25,9 @@ export const profile = {
   linkedin: "https://linkedin.com/in/tu-perfil",
   // TODO: subir el CV a /public y apuntar aquí (p. ej. "/cv-juan-david.pdf").
   resume: "",
+  /** Retrato de la ficha: foto, avatar o chibi en /public.
+   *  Vacío = se dibuja un marco vacío en su lugar, no una imagen prestada. */
+  portrait: "",
 } as const
 
 /** ¿Hay algún marcador sin resolver? Las secciones lo usan para no presumir
