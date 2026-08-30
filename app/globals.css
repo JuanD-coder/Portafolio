@@ -231,6 +231,24 @@
   }
 }
 
+/* Marco exterior fijo. 109ichiki reserva un z-index entero para esto
+   (--z-index-outer-frame): una regla dura que encuadra el viewport y hace
+   que la página se lea como algo dentro de una pantalla, no como un
+   documento suelto. Encaja con el resto del concepto CRT. */
+.outer-frame {
+  position: fixed;
+  inset: 10px;
+  z-index: 2000;
+  pointer-events: none;
+  border: var(--rule) solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .outer-frame {
+    inset: 6px;
+  }
+}
+
 /* ============================================================
    PRIMITIVAS DE MARCA
    Reutilizar estas antes de escribir clases nuevas.
@@ -442,6 +460,38 @@
   min-width: 0; /* sin esto, el contenido largo revienta la columna del grid */
 }
 
+/* Ranura etiquetada. El relleno lo gestiona el cuerpo, no el módulo, para
+   que la barra de título llegue hasta el borde. */
+.bento > [data-slot] {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+[data-slot] > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  background: var(--line);
+  color: #000;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+[data-slot][data-accent="mag"] > header {
+  background: var(--mag);
+  color: #0b090f;
+}
+
+[data-slot] > .slot-body {
+  flex: 1;
+  padding: 1rem;
+}
+
 /* Los módulos anchos vuelven a una sola columna antes que los cuadrados,
    porque son los que llevan texto corrido. */
 @media (min-width: 640px) {
@@ -453,6 +503,9 @@
 @media (min-width: 1024px) {
   .bento > [data-span~="half"] {
     grid-column: span 2;
+  }
+  .bento > [data-span~="three"] {
+    grid-column: span 3;
   }
   .bento > [data-span~="full"] {
     grid-column: span 4;

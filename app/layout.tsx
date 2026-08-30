@@ -52,6 +52,7 @@ export default function RootLayout({
         {children}
 
         {/* Capa CRT, encima de todo y siempre inerte al puntero. */}
+        <div className="outer-frame" aria-hidden="true" />
         <div className="crt-scanlines" aria-hidden="true" />
         <div className="crt-vignette" aria-hidden="true" />
         <div className="crt-bar" aria-hidden="true" />
