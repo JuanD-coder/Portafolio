@@ -74,7 +74,7 @@ export function DistortionGrid() {
       const cw = canvas.width
       const ch = canvas.height
 
-      ctx.fillStyle = "#050505"
+      ctx.fillStyle = "#0b090f"
       ctx.fillRect(0, 0, cw, ch)
       ctx.lineWidth = 1
       ctx.imageSmoothingEnabled = false
@@ -87,7 +87,7 @@ export function DistortionGrid() {
           const p = distort(x, y, glitching)
           ctx.lineTo(p.x, p.y)
         }
-        ctx.strokeStyle = glitching ? "rgba(0,255,255,0.3)" : "rgba(255,255,255,0.1)"
+        ctx.strokeStyle = glitching ? "rgba(79,227,227,0.28)" : "rgba(237,233,242,0.09)"
         ctx.stroke()
       }
 
@@ -99,7 +99,7 @@ export function DistortionGrid() {
           const p = distort(x, y, glitching)
           ctx.lineTo(p.x, p.y)
         }
-        ctx.strokeStyle = glitching ? "rgba(255,0,255,0.3)" : "rgba(255,255,255,0.1)"
+        ctx.strokeStyle = glitching ? "rgba(240,79,180,0.28)" : "rgba(237,233,242,0.09)"
         ctx.stroke()
       }
 
@@ -107,7 +107,7 @@ export function DistortionGrid() {
         for (let x = 0; x <= cw; x += GRID) {
           const p = distort(x, y, glitching)
           if (p.factor > 0.7) {
-            ctx.fillStyle = p.factor > 0.9 ? "#00FFFF" : "rgba(255,255,255,0.4)"
+            ctx.fillStyle = p.factor > 0.9 ? "#4fe3e3" : "rgba(237,233,242,0.4)"
             ctx.fillRect(p.x - 1, p.y - 1, 2, 2)
           }
         }

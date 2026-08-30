@@ -21,7 +21,7 @@ function Preview({ project }: { project: Project }) {
   ) : (
     // Marcador honesto. Una foto de stock de Unsplash haciéndose pasar por
     // captura es peor que admitir que la captura falta.
-    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(45deg,#0b0b0d,#0b0b0d_8px,#111116_8px,#111116_16px)] p-4 text-center">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[repeating-linear-gradient(45deg,var(--panel),var(--panel)_8px,var(--void)_8px,var(--void)_16px)] p-4 text-center">
       {isMobile ? (
         <Smartphone className="h-8 w-8 text-border" aria-hidden="true" />
       ) : (
@@ -35,7 +35,7 @@ function Preview({ project }: { project: Project }) {
 
   if (isMobile) {
     return (
-      <div className="flex w-52 flex-col overflow-hidden border-4 border-line bg-void">
+      <div className="flex w-52 flex-col overflow-hidden border-2 border-line bg-void">
         <div className="flex h-5 shrink-0 items-center justify-center gap-1 border-b-2 border-line">
           <span className="h-1 w-1 rounded-full bg-border" />
           <span className="h-1 w-6 rounded-full bg-border" />
@@ -72,7 +72,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       data-reveal
       style={{ "--reveal-delay": `${(index % 2) * 60}ms` } as CSSProperties}
     >
-      <div className="hidden items-center justify-center border-r-4 border-line bg-void p-8 lg:col-span-5 lg:flex">
+      <div className="hidden items-center justify-center border-r-2 border-line bg-void p-8 lg:col-span-5 lg:flex">
         <Preview project={project} />
       </div>
 
@@ -80,8 +80,17 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-mag">
-                {project.kind === "mobile" ? "Android" : "Web"} · {project.year}
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold uppercase tracking-[0.15em]">
+                <span className="text-mag">{project.kind === "mobile" ? "Android" : "Web"}</span>
+                <span aria-hidden="true" className="text-border">·</span>
+                <span className="text-dim">{project.year}</span>
+                <span aria-hidden="true" className="text-border">·</span>
+                <span className={project.status === "activo" ? "text-cyan" : "text-dim"}>
+                  {project.status === "activo" && (
+                    <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 bg-cyan align-middle" />
+                  )}
+                  {project.status}
+                </span>
               </p>
               <h3 className="mt-1 font-display text-3xl font-bold uppercase leading-none text-white transition-colors group-hover:text-cyan sm:text-4xl">
                 {project.title}
@@ -153,8 +162,8 @@ export function Projects() {
       className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8"
     >
       <SectionHeader
-        command="ls ./projects"
-        title="Proyectos"
+        command="git log --oneline"
+        title="Bitácora"
         note={`${projects.length} entradas`}
       />
 

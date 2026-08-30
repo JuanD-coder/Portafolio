@@ -8,18 +8,24 @@
    ============================================================ */
 
 :root {
-  /* --- Paleta base (los 6 valores de los que sale todo) --- */
-  --void: #050505;   /* fondo absoluto */
-  --panel: #0b0b0d;  /* relleno de panel, un paso sobre el void */
-  --line: #ffffff;   /* regla estructural: bordes, marcos */
-  --mag: #ff00ff;    /* acento primario: sombras sólidas, marcadores */
-  --cyan: #00ffff;   /* acento secundario: estado, hover, datos */
-  --dim: #9ca0ab;    /* texto secundario — 7:1 sobre --void (AA/AAA) */
+  /* --- Paleta base (los 6 valores de los que sale todo) ---
+     Bajada de temperatura respecto a la versión anterior: el negro puro se
+     tiñe de violeta (como el #130f14 de kimu-underground), el blanco deja de
+     ser #fff y los dos neones pierden saturación. Siguen leyéndose como
+     neón, pero dejan de vibrar sobre el fondo. */
+  --void: #0b090f;   /* fondo absoluto, negro con tinte violeta */
+  --panel: #14111a;  /* relleno de panel, un paso sobre el void */
+  --line: #ede9f2;   /* regla estructural: bordes, marcos. Blanco roto */
+  --mag: #f04fb4;    /* acento primario — 6:1 sobre --void */
+  --cyan: #4fe3e3;   /* acento secundario — 12:1 sobre --void */
+  --dim: #a099b0;    /* texto secundario — 7:1 sobre --void (AAA) */
 
-  /* --- Escala estructural del brutalismo --- */
-  --rule: 4px;              /* grosor de borde duro */
-  --rule-thin: 2px;
-  --drop: 8px;              /* desplazamiento de sombra sólida */
+  /* --- Escala estructural del brutalismo ---
+     2px es ahora el grosor por defecto (era 4px en todas partes). El 4px
+     queda reservado para el hero, que es el único bloque que debe pesar. */
+  --rule: 2px;
+  --rule-heavy: 4px;
+  --drop: 6px;              /* desplazamiento de sombra sólida */
 
   /* --- Movimiento ---
      Tomado de 109ichiki.com, que tokeniza sus curvas en lugar de improvisarlas
@@ -44,23 +50,23 @@
 
   /* --- Tokens semánticos consumidos por Tailwind (@theme inline) --- */
   --background: var(--void);
-  --foreground: #f2f2f4;
+  --foreground: #ede9f2;
   --card: var(--panel);
-  --card-foreground: #f2f2f4;
+  --card-foreground: #ede9f2;
   --popover: var(--panel);
-  --popover-foreground: #f2f2f4;
+  --popover-foreground: #ede9f2;
   --primary: var(--mag);
-  --primary-foreground: #050505;
-  --secondary: #16161a;
-  --secondary-foreground: #f2f2f4;
-  --muted: #16161a;
+  --primary-foreground: #0b090f;
+  --secondary: #191521;
+  --secondary-foreground: #ede9f2;
+  --muted: #191521;
   --muted-foreground: var(--dim);
   --accent: var(--cyan);
-  --accent-foreground: #050505;
+  --accent-foreground: #0b090f;
   --destructive: #ff4d4d;
-  --destructive-foreground: #050505;
-  --border: #2a2a30;
-  --input: #16161a;
+  --destructive-foreground: #0b090f;
+  --border: #2b2534;
+  --input: #191521;
   --ring: var(--cyan);
   --radius: 0px; /* el look es de esquina dura; no hay radio */
 }
@@ -166,8 +172,8 @@
   z-index: 9998;
   background: repeating-linear-gradient(
     0deg,
-    rgba(0, 0, 0, 0.18),
-    rgba(0, 0, 0, 0.18) 1px,
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0.1) 1px,
     transparent 1px,
     transparent 3px
   );
@@ -175,7 +181,7 @@
 
 .crt-vignette {
   z-index: 9997;
-  background: radial-gradient(circle, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  background: radial-gradient(circle, transparent 60%, rgba(0, 0, 0, 0.35) 100%);
 }
 
 .crt-bar {
@@ -183,7 +189,7 @@
   height: 140px;
   inset: auto 0 auto 0;
   top: 0;
-  background: linear-gradient(to bottom, transparent 0%, rgba(0, 255, 255, 0.045) 50%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, rgba(79, 227, 227, 0.035) 50%, transparent 100%);
   animation: scanbar 9s linear infinite;
 }
 
@@ -209,13 +215,71 @@
 }
 
 .panel[data-weight="quiet"] {
-  border-width: var(--rule-thin);
-  border-color: #2a2a30;
+  border-width: var(--rule);
+  border-color: var(--border);
   background: transparent;
 }
 
 .panel[data-weight="loud"] {
   box-shadow: var(--drop) var(--drop) 0 var(--mag);
+}
+
+/* ------------------------------------------------------------
+   BENTO BRUTALISTA
+   El bento canónico es de Apple: radio 24px, sombra suave, fondo #F5F5F7.
+   El brutalismo es exactamente lo contrario. Aquí se toma la ESTRUCTURA del
+   bento (módulos de tamaño variable, asimétricos) y el TRATAMIENTO
+   brutalista: radio 0, sin sombra, transición instantánea.
+
+   El truco que une las dos cosas: el contenedor se pinta del color de línea
+   y los huecos del grid quedan a la vista como reglas. El bento produce
+   entonces la "visible grid" que el brutalismo pide, en lugar de tarjetas
+   flotando sobre nada.
+   ------------------------------------------------------------ */
+.bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--rule);
+  background: var(--line);
+  border: var(--rule) solid var(--line);
+}
+
+@media (min-width: 640px) {
+  .bento {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.bento > * {
+  background: var(--panel);
+  padding: 1.25rem;
+  min-width: 0; /* sin esto, el contenido largo revienta la columna del grid */
+}
+
+/* Los módulos anchos vuelven a una sola columna antes que los cuadrados,
+   porque son los que llevan texto corrido. */
+@media (min-width: 640px) {
+  .bento > [data-span~="wide"] {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento > [data-span~="half"] {
+    grid-column: span 2;
+  }
+  .bento > [data-span~="full"] {
+    grid-column: span 4;
+  }
+  .bento > [data-span~="tall"] {
+    grid-row: span 2;
+  }
 }
 
 /* Regla de guiones. En 109ichiki el separador no es un borde punteado del
@@ -257,7 +321,7 @@
 }
 
 .window > .window-body {
-  border: var(--rule-thin) solid var(--line);
+  border: var(--rule) solid var(--line);
   border-top: 0;
   overflow: hidden;
 }
@@ -284,7 +348,7 @@
 
 /* Botón físico: se hunde al pulsarlo. */
 .btn-hard {
-  border: var(--rule-thin) solid var(--line);
+  border: var(--rule) solid var(--line);
   box-shadow: 6px 6px 0 var(--mag);
   transition:
     background-color var(--dur-hover),

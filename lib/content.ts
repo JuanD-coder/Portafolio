@@ -47,30 +47,37 @@ export const fetchData: ReadonlyArray<[string, string]> = [
 export type SkillGroup = {
   label: string
   hint: string
+  /** Peso del módulo en el bento: cuánto espacio pide en la rejilla. */
+  span?: "half" | "wide" | "full"
   items: string[]
 }
 
-/** Agrupado como un manifiesto de dependencias, no como una nube de logos:
- *  el orden y la categoría dicen algo, los 17 badges de colores no decían nada. */
+/** El stack como inventario: agrupado por para qué sirve cada cosa, no como
+ *  una nube de logos. El orden y la categoría dicen algo; 17 badges de
+ *  colores no decían nada. */
 export const skillGroups: SkillGroup[] = [
   {
-    label: "languages",
+    label: "Lenguajes",
     hint: "El día a día",
+    span: "half",
     items: ["Kotlin", "Java", "SQL", "TypeScript"],
   },
   {
-    label: "android",
+    label: "Android",
     hint: "Donde paso la mayor parte del tiempo",
+    span: "half",
     items: ["Jetpack Compose", "Material Design", "Room", "Coroutines", "Retrofit"],
   },
   {
-    label: "backend",
+    label: "Backend",
     hint: "APIs y persistencia",
+    span: "half",
     items: ["Spring Boot", "Spring Security", "Hibernate", "REST", "PostgreSQL", "MySQL", "MongoDB"],
   },
   {
-    label: "tooling",
-    hint: "Entorno y entrega",
+    label: "Entorno",
+    hint: "Herramientas y entrega",
+    span: "half",
     items: ["Git", "Docker", "Gradle", "Firebase", "Postman"],
   },
 ]
@@ -93,6 +100,8 @@ export type Project = {
   detail: string
   kind: "mobile" | "web"
   year: string
+  /** Estado real de la entrada, no decoración. */
+  status: "activo" | "entregado" | "archivado"
   stack: string[]
   repo: string
   demo: string
@@ -109,6 +118,7 @@ export const projects: Project[] = [
       "Las fincas cafeteras trabajan donde no hay cobertura. La app registra pesajes y jornales contra una base Room local y reconcilia por lotes cuando vuelve la conexión, sin perder registros ni duplicarlos.",
     kind: "mobile",
     year: "2025",
+    status: "activo",
     stack: ["Kotlin", "Android", "Room", "Coroutines"],
     // TODO: apuntar al repositorio y a la demo reales.
     repo: "#",
@@ -123,6 +133,7 @@ export const projects: Project[] = [
       "Consolida la producción de varias fincas en métricas de rendimiento por lote y recolector, y genera los reportes que antes se armaban a mano en hojas de cálculo.",
     kind: "web",
     year: "2025",
+    status: "activo",
     stack: ["JavaScript", "React", "Tailwind"],
     repo: "#",
     demo: "#",
@@ -136,6 +147,7 @@ export const projects: Project[] = [
       "Elimina la cadena de intermediarios en la venta de producto agrícola. El reto de diseño fue una interfaz usable por vendedores con poca familiaridad con apps y en dispositivos de gama baja.",
     kind: "mobile",
     year: "2024",
+    status: "entregado",
     stack: ["React Native", "Expo"],
     repo: "#",
     demo: "#",
@@ -149,6 +161,7 @@ export const projects: Project[] = [
       "Reproducción de biblioteca local sobre Media3, con la capa de UI en Compose separada del servicio de reproducción para que el audio sobreviva a los cambios de configuración y al ciclo de vida de la actividad.",
     kind: "mobile",
     year: "2024",
+    status: "entregado",
     stack: ["Kotlin", "Jetpack Compose", "Media3"],
     repo: "#",
     demo: "#",
@@ -156,9 +169,13 @@ export const projects: Project[] = [
   },
 ]
 
+/* El vocabulario de ficha de personaje es lo que se toma prestado de
+   kimu-underground: no su paleta, sino que presenta a una persona como una
+   partida guardada. Ficha / Inventario / Bitácora en lugar de
+   Sobre mí / Habilidades / Proyectos. */
 export const navItems = [
-  { id: "about", label: "whoami", desc: "Sobre mí" },
-  { id: "skills", label: "skills", desc: "Stack" },
-  { id: "projects", label: "projects", desc: "Proyectos" },
-  { id: "contact", label: "contact", desc: "Contacto" },
+  { id: "about", label: "ficha", desc: "Quién" },
+  { id: "skills", label: "inventario", desc: "Con qué" },
+  { id: "projects", label: "bitácora", desc: "Qué hice" },
+  { id: "contact", label: "contacto", desc: "Dónde" },
 ] as const
