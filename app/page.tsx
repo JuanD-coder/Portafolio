@@ -2,40 +2,48 @@
 
 import { Suspense, lazy } from "react"
 import { Navigation } from "@/components/navigation"
-import { RetroLoader } from "@/components/retro-loader"
 import { ComponentLoader } from "@/components/component-loader"
+import { Hero } from "@/components/hero"
+import { SiteFooter } from "@/components/site-footer"
 
-const Hero = lazy(() => import("@/components/hero").then((mod) => ({ default: mod.Hero })))
-const About = lazy(() => import("@/components/about").then((mod) => ({ default: mod.About })))
-const Skills = lazy(() => import("@/components/skills").then((mod) => ({ default: mod.Skills })))
-const Projects = lazy(() => import("@/components/projects").then((mod) => ({ default: mod.Projects })))
-const Contact = lazy(() => import("@/components/contact").then((mod) => ({ default: mod.Contact })))
+/* El hero se importa en directo: es lo primero que se ve y meterlo en un
+   Suspense solo garantizaba un parpadeo por encima de la mitad de la página.
+   El resto sigue en chunks aparte. */
+const About = lazy(() => import("@/components/about").then((m) => ({ default: m.About })))
+const Skills = lazy(() => import("@/components/skills").then((m) => ({ default: m.Skills })))
+const Projects = lazy(() => import("@/components/projects").then((m) => ({ default: m.Projects })))
+const Contact = lazy(() => import("@/components/contact").then((m) => ({ default: m.Contact })))
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-transparent">
-      <RetroLoader />
+    <>
       <Navigation />
 
-      <Suspense fallback={<ComponentLoader name="HERO" />}>
+      <main>
+        {/* <RetroLoader /> retirado del árbol: tapaba el contenido con una
+            pantalla de carga que anunciaba "assets pesados" que ya no existen
+            (se fueron los 17 badges externos y las fotos de stock). El
+            componente sigue en components/retro-loader.tsx si se quiere volver. */}
         <Hero />
-      </Suspense>
 
-      <Suspense fallback={<ComponentLoader name="ABOUT" />}>
-        <About />
-      </Suspense>
+        <Suspense fallback={<ComponentLoader name="sobre mí" />}>
+          <About />
+        </Suspense>
 
-      <Suspense fallback={<ComponentLoader name="SKILLS" />}>
-        <Skills />
-      </Suspense>
+        <Suspense fallback={<ComponentLoader name="stack" />}>
+          <Skills />
+        </Suspense>
 
-      <Suspense fallback={<ComponentLoader name="PROYECTOS" />}>
-        <Projects />
-      </Suspense>
+        <Suspense fallback={<ComponentLoader name="proyectos" />}>
+          <Projects />
+        </Suspense>
 
-      <Suspense fallback={<ComponentLoader name="CONTACTO" />}>
-        <Contact />
-      </Suspense>
-    </div>
+        <Suspense fallback={<ComponentLoader name="contacto" />}>
+          <Contact />
+        </Suspense>
+      </main>
+
+      <SiteFooter />
+    </>
   )
 }

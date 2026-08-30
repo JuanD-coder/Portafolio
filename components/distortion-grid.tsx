@@ -2,157 +2,174 @@
 
 import { useEffect, useRef } from "react"
 
+/**
+ * Rejilla de fondo que se deforma alrededor del cursor.
+ * Se renderiza a media resolución a propósito, para que salga pixelada
+ * (la referencia es la grid de 109ichiki.com).
+ *
+ * El bucle solo dibuja cuando hay algo que cambiar: si el cursor está quieto
+ * y no hay glitch pendiente, el frame se salta. Antes repintaba miles de
+ * segmentos 60 veces por segundo de forma permanente.
+ */
 export function DistortionGrid() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  // Initial mouse position outside the screen
-  const mouseRef = useRef({ x: -2000, y: -2000, targetX: -2000, targetY: -2000 })
-  const timeRef = useRef(0)
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-
     const ctx = canvas.getContext("2d", { alpha: false })
     if (!ctx) return
 
-    let animationFrameId: number
-    
-    // Low resolution for a pixelated retro feel (similar to 109ichiki's grid)
-    const RES_FACTOR = 0.5 // Scale down to 50% for chunkier lines
-    let width = window.innerWidth
-    let height = window.innerHeight
+    const RES = 0.5
+    const GRID = 40 * RES
+    const RADIUS = 250 * RES
+    const STRENGTH = 80 * RES
+    const STEP = 10 * RES
 
-    const handleResize = () => {
-      width = window.innerWidth
-      height = window.innerHeight
-      
-      // We don't use DPR here to keep it "crunchy" and pixelated
-      canvas.width = Math.floor(width * RES_FACTOR)
-      canvas.height = Math.floor(height * RES_FACTOR)
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+    const mouse = { x: -2000, y: -2000, tx: -2000, ty: -2000 }
+    let time = 0
+    let glitchUntil = 0
+    let nextGlitch = 0
+    let dirty = true
+    let frame = 0
+
+    const resize = () => {
+      canvas.width = Math.floor(window.innerWidth * RES)
+      canvas.height = Math.floor(window.innerHeight * RES)
+      canvas.style.width = `${window.innerWidth}px`
+      canvas.style.height = `${window.innerHeight}px`
+      dirty = true
     }
 
-    const handleMouseMove = (e: MouseEvent) => {
-      // Map screen coordinates to low-res canvas coordinates
-      mouseRef.current.targetX = e.clientX * RES_FACTOR
-      mouseRef.current.targetY = e.clientY * RES_FACTOR
+    const onMove = (e: MouseEvent) => {
+      mouse.tx = e.clientX * RES
+      mouse.ty = e.clientY * RES
+      dirty = true
     }
 
-    window.addEventListener("resize", handleResize)
-    window.addEventListener("mousemove", handleMouseMove)
-    handleResize()
+    const distort = (x: number, y: number, glitching: boolean) => {
+      const dx = x - mouse.x
+      const dy = y - mouse.y
+      const dist = Math.hypot(dx, dy)
+      const factor = dist < RADIUS ? Math.pow(1 - dist / RADIUS, 1.5) : 0
 
-    // Grid size proportional to resolution factor
-    const GRID_SIZE = 40 * RES_FACTOR
-    const DISTORTION_RADIUS = 250 * RES_FACTOR
-    const DISTORTION_STRENGTH = 80 * RES_FACTOR
+      let ox = 0
+      let oy = 0
+      if (factor > 0) {
+        const wave = Math.sin(dist * 0.05 - time * 8) * (8 * factor)
+        ox = (dx / (dist || 1)) * factor * STRENGTH + wave
+        oy = (dy / (dist || 1)) * factor * STRENGTH + wave
+      }
+      const shake = glitching ? 4 : 0
+      return {
+        x: x + ox + (shake ? (Math.random() - 0.5) * shake : 0),
+        y: y + oy + (shake ? (Math.random() - 0.5) * shake : 0),
+        factor,
+      }
+    }
 
-    const draw = (t: number) => {
-      timeRef.current = t / 1000
-      
-      // Smooth mouse movement with damping
-      mouseRef.current.x += (mouseRef.current.targetX - mouseRef.current.x) * 0.12
-      mouseRef.current.y += (mouseRef.current.targetY - mouseRef.current.y) * 0.12
-
+    const render = (glitching: boolean) => {
       const cw = canvas.width
       const ch = canvas.height
 
-      // Clear the background
-      ctx.fillStyle = "#000000"
+      ctx.fillStyle = "#050505"
       ctx.fillRect(0, 0, cw, ch)
-
-      // Random "glitch" probability
-      const isGlitching = Math.random() > 0.98
-
-      const getDistortedPoint = (x: number, y: number) => {
-        const dx = x - mouseRef.current.x
-        const dy = y - mouseRef.current.y
-        const distance = Math.sqrt(dx * dx + dy * dy)
-        
-        let offsetX = 0
-        let offsetY = 0
-
-        const factor = distance < DISTORTION_RADIUS ? Math.pow(1 - distance / DISTORTION_RADIUS, 1.5) : 0
-        
-        if (factor > 0) {
-          // Wave effect that pulses from center
-          const wave = Math.sin(distance * 0.05 - timeRef.current * 8) * (8 * factor)
-          offsetX = (dx / (distance || 1)) * factor * DISTORTION_STRENGTH + wave
-          offsetY = (dy / (distance || 1)) * factor * DISTORTION_STRENGTH + wave
-        }
-
-        // Add some noise (shaking for that glitchy terminal feel)
-        const shakeX = isGlitching ? (Math.random() - 0.5) * 4 : 0
-        const shakeY = isGlitching ? (Math.random() - 0.5) * 4 : 0
-
-        return { 
-          x: x + offsetX + shakeX, 
-          y: y + offsetY + shakeY, 
-          factor 
-        }
-      }
-
       ctx.lineWidth = 1
       ctx.imageSmoothingEnabled = false
 
-      // Draw horizontal grid lines
-      for (let y = -GRID_SIZE; y <= ch + GRID_SIZE; y += GRID_SIZE) {
+      for (let y = -GRID; y <= ch + GRID; y += GRID) {
         ctx.beginPath()
-        let startPoint = getDistortedPoint(-GRID_SIZE, y)
-        ctx.moveTo(startPoint.x, startPoint.y)
-
-        for (let x = -GRID_SIZE; x <= cw + GRID_SIZE; x += 10 * RES_FACTOR) {
-          const point = getDistortedPoint(x, y)
-          ctx.lineTo(point.x, point.y)
+        const start = distort(-GRID, y, glitching)
+        ctx.moveTo(start.x, start.y)
+        for (let x = -GRID; x <= cw + GRID; x += STEP) {
+          const p = distort(x, y, glitching)
+          ctx.lineTo(p.x, p.y)
         }
-        
-        // Dynamic opacity based on glitching or hover
-        ctx.strokeStyle = isGlitching ? "rgba(0, 255, 255, 0.3)" : "rgba(255, 255, 255, 0.12)"
+        ctx.strokeStyle = glitching ? "rgba(0,255,255,0.3)" : "rgba(255,255,255,0.1)"
         ctx.stroke()
       }
 
-      // Draw vertical grid lines
-      for (let x = -GRID_SIZE; x <= cw + GRID_SIZE; x += GRID_SIZE) {
+      for (let x = -GRID; x <= cw + GRID; x += GRID) {
         ctx.beginPath()
-        let startPoint = getDistortedPoint(x, -GRID_SIZE)
-        ctx.moveTo(startPoint.x, startPoint.y)
-
-        for (let y = -GRID_SIZE; y <= ch + GRID_SIZE; y += 10 * RES_FACTOR) {
-          const point = getDistortedPoint(x, y)
-          ctx.lineTo(point.x, point.y)
+        const start = distort(x, -GRID, glitching)
+        ctx.moveTo(start.x, start.y)
+        for (let y = -GRID; y <= ch + GRID; y += STEP) {
+          const p = distort(x, y, glitching)
+          ctx.lineTo(p.x, p.y)
         }
-        ctx.strokeStyle = isGlitching ? "rgba(255, 0, 255, 0.3)" : "rgba(255, 255, 255, 0.12)"
+        ctx.strokeStyle = glitching ? "rgba(255,0,255,0.3)" : "rgba(255,255,255,0.1)"
         ctx.stroke()
       }
 
-      // Draw active intersection points
-      for (let y = 0; y <= ch; y += GRID_SIZE) {
-          for (let x = 0; x <= cw; x += GRID_SIZE) {
-              const p = getDistortedPoint(x, y)
-              if (p.factor > 0.7) {
-                  // High distortion points glow
-                  ctx.fillStyle = p.factor > 0.9 && Math.random() > 0.5 ? "#00FFFF" : "rgba(255, 255, 255, 0.4)"
-                  ctx.fillRect(p.x - 1, p.y - 1, 2, 2)
-              }
+      for (let y = 0; y <= ch; y += GRID) {
+        for (let x = 0; x <= cw; x += GRID) {
+          const p = distort(x, y, glitching)
+          if (p.factor > 0.7) {
+            ctx.fillStyle = p.factor > 0.9 ? "#00FFFF" : "rgba(255,255,255,0.4)"
+            ctx.fillRect(p.x - 1, p.y - 1, 2, 2)
           }
+        }
       }
-
-      animationFrameId = requestAnimationFrame(draw)
     }
 
-    animationFrameId = requestAnimationFrame(draw)
+    const draw = (t: number) => {
+      frame = requestAnimationFrame(draw)
+      time = t / 1000
+
+      if (t > nextGlitch) {
+        glitchUntil = t + 90
+        nextGlitch = t + 2500 + Math.random() * 4000
+        dirty = true
+      }
+      const glitching = t < glitchUntil
+
+      // Amortiguación hacia el cursor. Mientras se mueva, sigue habiendo trabajo.
+      const dx = mouse.tx - mouse.x
+      const dy = mouse.ty - mouse.y
+      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+        mouse.x += dx * 0.12
+        mouse.y += dy * 0.12
+        dirty = true
+      }
+
+      if (!dirty && !glitching) return
+      dirty = glitching
+      render(glitching)
+    }
+
+    resize()
+    window.addEventListener("resize", resize)
+
+    if (reduced.matches) {
+      render(false)
+      return () => window.removeEventListener("resize", resize)
+    }
+
+    window.addEventListener("mousemove", onMove, { passive: true })
+
+    // Con la pestaña oculta el navegador ya congela rAF, pero al volver
+    // conviene un repintado limpio.
+    const onVisibility = () => {
+      if (!document.hidden) dirty = true
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+
+    frame = requestAnimationFrame(draw)
 
     return () => {
-      window.removeEventListener("resize", handleResize)
-      window.removeEventListener("mousemove", handleMouseMove)
-      cancelAnimationFrame(animationFrameId)
+      window.removeEventListener("resize", resize)
+      window.removeEventListener("mousemove", onMove)
+      document.removeEventListener("visibilitychange", onVisibility)
+      cancelAnimationFrame(frame)
     }
   }, [])
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 -z-50 pointer-events-none"
       style={{ imageRendering: "pixelated" }}
     />
