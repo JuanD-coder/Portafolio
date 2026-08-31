@@ -54,8 +54,7 @@ export function Navigation() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => go("hero")}
-          data-accent="cyan"
-          className="btn-hard [--btn-drop:3px] px-2.5 py-1.5 font-display text-base font-bold tracking-tight text-white md:text-lg"
+          className="font-display text-base font-bold tracking-tight text-white transition-colors hover:text-cyan md:text-lg"
         >
           root@juand<span className="text-mag">:</span>~<span className="text-dim">#</span>
         </button>
@@ -67,7 +66,7 @@ export function Navigation() {
                 <button
                   onClick={() => go(item.id)}
                   aria-current={active === item.id ? "true" : undefined}
-                  className="btn-hard [--btn-drop:3px] px-3 py-1.5 text-sm font-bold tracking-wide text-dim"
+                  className="btn-hard [--btn-drop:3px] px-4 py-2.5 text-sm font-bold tracking-wide text-dim"
                 >
                   {item.label}
                 </button>
