@@ -50,7 +50,7 @@ export function Hero() {
           <div className="col-span-full flex flex-col items-center gap-8 border-b-4 border-line p-6 md:col-span-7 md:flex-row md:items-center md:border-b-0 md:border-r-4 md:p-8">
             <pre
               aria-hidden="true"
-              className="shrink-0 select-none overflow-hidden border-2 border-border p-3 text-[0.5rem] leading-[6px] text-dim lg:text-[0.6rem] lg:leading-[7px]"
+              className="shrink-0 select-none overflow-hidden border-2 border-border p-3 text-[0.5rem] leading-[8px] text-dim lg:text-[0.6rem] lg:leading-[10px]"
             >
               {ASCII}
             </pre>
