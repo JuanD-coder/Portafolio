@@ -29,7 +29,7 @@ export function Contact() {
       value: profile.email,
       href: `mailto:${profile.email}`,
       Icon: Mail,
-      fill: "var(--volt)",
+      fill: "var(--cyan)",
     },
     {
       label: "CV",

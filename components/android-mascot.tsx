@@ -1,84 +1,89 @@
-"use client"
+/**
+ * Bugdroid en malla de alambre, con la línea de escaneo recorriéndolo.
+ *
+ * La malla no está dibujada trazo a trazo: se recorta una rejilla completa
+ * contra la silueta del droide (`clipPath`). Las horizontales rectas leen
+ * como paralelos y las elipses concéntricas como meridianos, así que la
+ * cúpula sale curva sin tener que calcular un solo arco a mano.
+ *
+ * Sin JavaScript: el parpadeo y el barrido son animaciones CSS, así que el
+ * componente se renderiza en el servidor y no monta ningún intervalo.
+ */
 
-import { useEffect, useState } from "react"
+const GREEN = "#3ddc84"
+
+/** Paralelos: rectas cada 9px sobre todo el alto. */
+const LATITUDES = Array.from({ length: 25 }, (_, i) => 8 + i * 9)
+/** Meridianos rectos para cuerpo, brazos y piernas. */
+const MERIDIANS = Array.from({ length: 17 }, (_, i) => 12 + i * 11)
+/** Meridianos curvos: elipses concéntricas que el recorte deja solo sobre la cúpula. */
+const DOME_RX = [8, 17, 26, 35, 43]
 
 export function AndroidMascot() {
-  const [isBlinking, setIsBlinking] = useState(false)
-
-  useEffect(() => {
-    const blinkInterval = setInterval(() => {
-      setIsBlinking(true)
-      setTimeout(() => setIsBlinking(false), 150)
-    }, 4000)
-
-    return () => clearInterval(blinkInterval)
-  }, [])
-
   return (
-    <div className="relative group">
-      {/* Container for the mascot with a glow effect */}
-      <div className="relative w-32 h-32 md:w-40 md:h-40 flex items-center justify-center transition-transform hover:scale-110 duration-500">
-        
-        {/* Neon glow behind */}
-        <div className="absolute inset-0 bg-cyan/20 blur-2xl rounded-full scale-75 group-hover:bg-mag/30 transition-colors duration-700"></div>
+    <div className="droid relative w-36 sm:w-44">
+      <svg
+        viewBox="0 0 200 232"
+        className="h-auto w-full"
+        role="img"
+        aria-label="Mascota de Android dibujada como malla de alambre"
+      >
+        <defs>
+          {/* La silueta. Se usa dos veces: como recorte de la malla y como
+              recorte de la línea de barrido. */}
+          <clipPath id="droid-body">
+            <path d="M54 80a46 46 0 0 1 92 0Z" />
+            <rect x="54" y="86" width="92" height="104" rx="10" />
+            <rect x="26" y="88" width="21" height="76" rx="10.5" />
+            <rect x="153" y="88" width="21" height="76" rx="10.5" />
+            <rect x="71" y="186" width="21" height="44" rx="10.5" />
+            <rect x="108" y="186" width="21" height="44" rx="10.5" />
+          </clipPath>
+        </defs>
 
-        {/* Bugdroid SVG */}
-        <svg
-          viewBox="0 0 100 100"
-          className="w-full h-full drop-shadow-[0_0_10px_rgba(0,255,255,0.5)] group-hover:drop-shadow-[0_0_15px_rgba(255,0,255,0.8)] transition-all duration-300"
-          fill="currentColor"
-        >
-          {/* Body */}
-          <path
-            className="text-white group-hover:text-cyan transition-colors duration-500"
-            d="M20,45 L80,45 L80,80 C80,85 75,90 70,90 L30,90 C25,90 20,85 20,80 L20,45 Z"
-          />
-          
-          {/* Head (Semi-circle) */}
-          <path
-            className="text-white group-hover:text-cyan transition-colors duration-500 animate-bounce-subtle"
-            d="M20,40 C20,25 33,12 50,12 C67,12 80,25 80,40 L20,40 Z"
-          />
+        <g className="droid-mesh" stroke={GREEN} fill="none">
+          {/* Antenas: fuera del recorte, son trazos sueltos. */}
+          <g strokeWidth="2.5" strokeLinecap="round">
+            <line x1="70" y1="46" x2="57" y2="20" />
+            <line x1="130" y1="46" x2="143" y2="20" />
+          </g>
 
-          {/* Antennas */}
-          <line x1="35" y1="12" x2="28" y2="2" stroke="white" strokeWidth="3" className="group-hover:stroke-cyan transition-colors" />
-          <line x1="65" y1="12" x2="72" y2="2" stroke="white" strokeWidth="3" className="group-hover:stroke-cyan transition-colors" />
+          {/* Contorno */}
+          <g strokeWidth="2">
+            <path d="M54 80a46 46 0 0 1 92 0Z" />
+            <rect x="54" y="86" width="92" height="104" rx="10" />
+            <rect x="26" y="88" width="21" height="76" rx="10.5" />
+            <rect x="153" y="88" width="21" height="76" rx="10.5" />
+            <rect x="71" y="186" width="21" height="44" rx="10.5" />
+            <rect x="108" y="186" width="21" height="44" rx="10.5" />
+          </g>
 
-          {/* Eyes */}
-          <circle cx="35" cy="28" r={isBlinking ? 0 : 3} fill="black" className="transition-all duration-100" />
-          <circle cx="65" cy="28" r={isBlinking ? 0 : 3} fill="black" className="transition-all duration-100" />
+          {/* Malla, recortada contra la silueta */}
+          <g clipPath="url(#droid-body)" strokeWidth="1" opacity="0.55">
+            {LATITUDES.map((y) => (
+              <line key={`lat-${y}`} x1="0" y1={y} x2="200" y2={y} />
+            ))}
+            {MERIDIANS.map((x) => (
+              <line key={`mer-${x}`} x1={x} y1="0" x2={x} y2="232" />
+            ))}
+            {DOME_RX.map((rx) => (
+              <ellipse key={`dome-${rx}`} cx="100" cy="80" rx={rx} ry="46" />
+            ))}
+          </g>
 
-          {/* Arms (Floating) */}
-          <rect x="8" y="45" width="8" height="25" rx="4" className="text-white group-hover:text-cyan transition-colors animate-float-slow" />
-          <rect x="84" y="45" width="8" height="25" rx="4" className="text-white group-hover:text-cyan transition-colors animate-float-slow [animation-delay:1s]" />
+          {/* Línea de barrido: la firma de la referencia. Recortada también,
+              así que solo existe sobre el droide. */}
+          <g clipPath="url(#droid-body)">
+            <rect className="droid-scan" x="0" width="200" height="3" fill={GREEN} y="0" />
+          </g>
 
-          {/* Legs */}
-          <rect x="35" y="90" width="8" height="8" rx="2" className="text-white group-hover:text-cyan transition-colors" />
-          <rect x="57" y="90" width="8" height="8" rx="2" className="text-white group-hover:text-cyan transition-colors" />
-        </svg>
-
-        {/* Hover Text Tag */}
-        <div className="absolute -bottom-2 bg-white text-black text-[0.5rem] font-bold px-2 py-0.5 opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-tighter">
-          [ DROID_OS_LOADED ]
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes bounce-subtle {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-2px); }
-        }
-        @keyframes float-slow {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(5px); }
-        }
-        .animate-bounce-subtle {
-          animation: bounce-subtle 3s ease-in-out infinite;
-        }
-        .animate-float-slow {
-          animation: float-slow 4s ease-in-out infinite;
-        }
-      `}</style>
+          {/* Ojos */}
+          <g className="droid-eyes" fill={GREEN} stroke="none">
+            <circle cx="80" cy="58" r="4" />
+            <circle cx="120" cy="58" r="4" />
+          </g>
+        </g>
+      </svg>
     </div>
   )
 }

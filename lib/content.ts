@@ -76,15 +76,9 @@ export const fetchData: ReadonlyArray<[string, string]> = [
 export type SkillGroup = {
   label: string
   hint: string
-  /** Peso del módulo en el bento: cuánto espacio pide en la rejilla. */
-  span?: string
   items: string[]
 }
 
-/* El `span` es el peso del módulo en la rejilla, elegido por cuánto
-   contenido lleva cada grupo: Android y Backend son los gordos y ocupan dos
-   columnas; Lenguajes y Entorno, una. Antes todos pedían lo mismo, así que
-   el bento salía como una tabla de 2x3 — que no es un bento. */
 /** El stack como inventario: agrupado por para qué sirve cada cosa, no como
  *  una nube de logos. El orden y la categoría dicen algo; 17 badges de
  *  colores no decían nada. */
@@ -97,13 +91,11 @@ export const skillGroups: SkillGroup[] = [
   {
     label: "Android",
     hint: "Donde paso la mayor parte del tiempo",
-    span: "half",
     items: ["Jetpack Compose", "Material Design", "Room", "Coroutines", "Retrofit"],
   },
   {
     label: "Backend",
     hint: "APIs y persistencia",
-    span: "half",
     items: ["Spring Boot", "Spring Security", "Hibernate", "REST", "PostgreSQL", "MySQL", "MongoDB"],
   },
   {
