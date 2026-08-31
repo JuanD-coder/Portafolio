@@ -1,10 +1,10 @@
 "use client"
 
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react"
-import { FileText, Target } from "lucide-react"
+import { FileText, MonitorCog, Target } from "lucide-react"
 import { SectionHeader } from "./section-header"
 import { useReveal } from "@/hooks/use-reveal"
-import { bio, patterns, profile, stats } from "@/lib/content"
+import { bio, fetchData, patterns, profile, stats } from "@/lib/content"
 
 /**
  * Pantalla de personaje, calcada de la estructura de /about de
@@ -19,6 +19,7 @@ import { bio, patterns, profile, stats } from "@/lib/content"
 
 const TABS = [
   { id: "presentacion", label: "Presentación", Icon: FileText },
+  { id: "setup", label: "Setup", Icon: MonitorCog },
   { id: "enfoque", label: "Enfoque", Icon: Target },
 ] as const
 
@@ -148,6 +149,33 @@ export function About() {
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
+            </>
+          )}
+
+          {active === "setup" && (
+            <>
+              <p className="text-sm font-bold text-mag">
+                {profile.handle.toLowerCase()}
+                <span className="text-white">@</span>
+                <span className="text-cyan">arch</span>
+              </p>
+              <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+                {fetchData.map(([key, value]) => (
+                  <div key={key} className="flex gap-3">
+                    <dt className="w-16 shrink-0 font-bold text-cyan">{key}</dt>
+                    <dd className="min-w-0 text-white">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {/* Los ocho colores de una terminal. Aquí el amarillo es
+                  correcto: es la paleta ANSI, no un acento de la marca. */}
+              <ul aria-hidden="true" className="mt-2 flex gap-1.5">
+                {["#0b090f", "#ff4d4d", "#3ddc84", "#ffd23f", "#4285f4", "#f04fb4", "#4fe3e3", "#ede9f2"].map(
+                  (c) => (
+                    <li key={c} className="h-4 w-4 border border-border" style={{ background: c }} />
+                  ),
+                )}
+              </ul>
             </>
           )}
 

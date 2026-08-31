@@ -61,6 +61,19 @@ export const tickerItems = [
   profile.location,
 ] as const
 
+/** Lectura tipo `neofetch`: el formato nativo de quien vive en una terminal.
+ *  Alimenta la pestaña Setup del readme. */
+export const fetchData: ReadonlyArray<[string, string]> = [
+  ["os", "Arch Linux x86_64"],
+  ["shell", "zsh"],
+  ["editor", "Android Studio / IntelliJ"],
+  ["lang", "Kotlin · Java"],
+  ["runtime", "Android · JVM"],
+  ["arch", "MVVM · Clean Architecture"],
+  ["db", "PostgreSQL · Room"],
+  ["locale", "es_CO.UTF-8"],
+]
+
 export type SkillGroup = {
   label: string
   items: string[]
