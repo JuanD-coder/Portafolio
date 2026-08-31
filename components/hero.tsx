@@ -41,7 +41,9 @@ export function Hero() {
               <Terminal className="h-4 w-4 text-mag" aria-hidden="true" />
               <span>boot: {profile.handle}</span>
             </div>
-            <span className="badge hidden sm:inline-block">disponible</span>
+            <span className="hidden border-2 border-line px-3 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-cyan shadow-[3px_3px_0_var(--mag)] sm:inline-block">
+              disponible
+            </span>
           </div>
 
           {/* Identidad */}

@@ -161,7 +161,7 @@ export function Projects() {
     >
       <SectionHeader
         command="git log --oneline"
-        title="Bitácora"
+        title="Projects"
         note={`${projects.length} entradas`}
       />
 

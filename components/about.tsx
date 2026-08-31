@@ -19,7 +19,7 @@ import { bio, fetchData, patterns, profile, stats } from "@/lib/content"
 
 const TABS = [
   { id: "presentacion", label: "Presentación", Icon: FileText },
-  { id: "entorno", label: "Entorno", Icon: MonitorCog },
+  { id: "setup", label: "Setup", Icon: MonitorCog },
   { id: "enfoque", label: "Enfoque", Icon: Target },
 ] as const
 
@@ -152,7 +152,7 @@ export function About() {
             </>
           )}
 
-          {active === "entorno" && (
+          {active === "setup" && (
             <>
               <p className="text-sm font-bold text-mag">
                 {profile.handle.toLowerCase()}

@@ -95,7 +95,7 @@ export const skillGroups: SkillGroup[] = [
     items: ["Spring Boot", "Spring Security", "Hibernate", "REST", "PostgreSQL", "MySQL", "MongoDB"],
   },
   {
-    label: "Entorno",
+    label: "Tooling",
     items: ["Git", "Docker", "Gradle", "Firebase", "Postman"],
   },
 ]
@@ -187,11 +187,11 @@ export const projects: Project[] = [
 
 /* El vocabulario de ficha de personaje es lo que se toma prestado de
    kimu-underground: no su paleta, sino que presenta a una persona como una
-   partida guardada. Ficha / Inventario / Bitácora en lugar de
-   Sobre mí / Habilidades / Proyectos. */
+   partida guardada, mezclando los dos idiomas como se rotula un portafolio
+   de desarrollador. */
 export const navItems = [
   { id: "about", label: "readme", desc: "Quién" },
   { id: "skills", label: "skills", desc: "Con qué" },
-  { id: "projects", label: "bitácora", desc: "Qué hice" },
+  { id: "projects", label: "projects", desc: "Qué hice" },
   { id: "contact", label: "contacto", desc: "Dónde" },
 ] as const
