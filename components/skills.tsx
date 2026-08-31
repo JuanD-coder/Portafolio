@@ -41,9 +41,9 @@ export function Skills() {
       className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8"
     >
       <SectionHeader
-        command="ls ~/.inventario"
-        title="Inventario"
-        note="Lo que llevo equipado"
+        command="ls ~/skills"
+        title="Skills"
+        note="Con qué trabajo"
         accent="cyan"
       />
 
@@ -58,8 +58,8 @@ export function Skills() {
         </div>
 
         <div className="window-body bg-panel p-6 sm:p-8">
-          <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:gap-12">
-            <div className="shrink-0">
+          <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-stretch lg:gap-12">
+            <div className="h-56 w-44 shrink-0 sm:h-64 sm:w-56 lg:h-auto lg:w-64">
               <AndroidMascot />
             </div>
 
@@ -72,8 +72,7 @@ export function Skills() {
                     </span>
                     <Slots used={group.items.length} total={most} />
                   </h3>
-                  <p className="mt-2 text-sm text-dim">{group.hint}</p>
-                  <ul className="mt-3 flex flex-wrap gap-2">
+                  <ul className="mt-4 flex flex-wrap gap-2">
                     {group.items.map((item) => (
                       <li
                         key={item}

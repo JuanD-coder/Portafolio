@@ -48,15 +48,15 @@ export function About() {
       ref={ref}
       className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8"
     >
-      <SectionHeader command="cat ficha.txt" title="Ficha" note="Quién escribe el código" />
+      <SectionHeader command="cat README.md" title="Readme" note="Quién escribe el código" />
 
       <div
-        className="flex flex-col border-2 border-line bg-panel lg:h-[30rem] lg:flex-row"
+        className="flex flex-col border-2 border-line bg-panel lg:min-h-[28rem] lg:flex-row"
         data-reveal
       >
         {/* ---- Columna del personaje ---- */}
         <div className="flex shrink-0 flex-col gap-4 border-b-2 border-line p-5 lg:w-64 lg:border-b-0 lg:border-r-2">
-          <div className="grid aspect-square w-full place-items-center border-2 border-border bg-void lg:aspect-auto lg:flex-1">
+          <div className="grid aspect-square w-full place-items-center border-2 border-border bg-void lg:aspect-auto lg:min-h-56 lg:flex-1">
             {profile.portrait ? (
               <img
                 src={profile.portrait}
@@ -114,8 +114,12 @@ export function About() {
                 onClick={() => setActive(tab.id)}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 title={tab.label}
-                className={`grid flex-1 place-content-center p-3 lg:flex-none ${
-                  selected ? "bg-line text-black" : "text-dim hover:text-white"
+                className={`grid flex-1 place-content-center border-line p-3.5 transition-colors lg:flex-none ${
+                  i < TABS.length - 1 ? "border-r-2 lg:border-b-2 lg:border-r-0" : ""
+                } ${
+                  selected
+                    ? "bg-line text-black shadow-[inset_0_-4px_0_var(--mag)] lg:shadow-[inset_4px_0_0_var(--mag)]"
+                    : "text-dim hover:bg-line/10 hover:text-white"
                 }`}
               >
                 <tab.Icon className="h-5 w-5" aria-hidden="true" />
@@ -131,7 +135,7 @@ export function About() {
           id={`panel-${active}`}
           aria-labelledby={`tab-${active}`}
           tabIndex={0}
-          className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-6 sm:p-8"
+          className="flex min-w-0 flex-1 flex-col gap-4 p-6 sm:p-8"
         >
           <h3 className="font-display text-2xl font-bold uppercase text-white">
             {TABS.find((t) => t.id === active)?.label}

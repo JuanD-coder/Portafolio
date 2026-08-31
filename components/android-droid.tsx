@@ -71,7 +71,7 @@ function Droid({ spin }: { spin: boolean }) {
   const parts = { solid, wire }
 
   return (
-    <group ref={ref} position={[0, -0.3, 0]}>
+    <group ref={ref} position={[0, 0.05, 0]}>
       <Part {...parts}>
         <cylinderGeometry args={[1, 1, 1.6, 36, 36, false]} />
       </Part>
@@ -152,10 +152,10 @@ export default function AndroidDroid() {
       aria-label="Mascota de Android en malla de alambre, girando sobre su eje"
       // pointer-events-none: el droide es decorativo. Sin esto el canvas se
       // come clics y gestos de scroll sobre su área.
-      className="pointer-events-none aspect-square w-44 select-none sm:w-56"
+      className="pointer-events-none h-full w-full select-none"
     >
       <Canvas
-        camera={{ position: [0, 1.2, 5.2], fov: 46 }}
+        camera={{ position: [0, 0, 5.6], fov: 46 }}
         // Sin movimiento, se pinta un fotograma y se para el bucle.
         frameloop={spin ? "always" : "demand"}
         gl={{ alpha: true, antialias: true }}

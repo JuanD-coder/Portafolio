@@ -11,7 +11,7 @@ const AndroidDroid = dynamic(() => import("./android-droid"), {
   ssr: false,
   loading: () => (
     <div
-      className="grid aspect-square w-44 place-items-center border-2 border-dashed border-border sm:w-56"
+      className="grid h-full w-full place-items-center border-2 border-dashed border-border"
       role="status"
     >
       <span className="text-xs uppercase tracking-[0.2em] text-dim">cargando droide</span>

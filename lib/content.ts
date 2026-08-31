@@ -75,7 +75,6 @@ export const fetchData: ReadonlyArray<[string, string]> = [
 
 export type SkillGroup = {
   label: string
-  hint: string
   items: string[]
 }
 
@@ -85,22 +84,18 @@ export type SkillGroup = {
 export const skillGroups: SkillGroup[] = [
   {
     label: "Lenguajes",
-    hint: "El día a día",
     items: ["Kotlin", "Java", "SQL", "TypeScript"],
   },
   {
     label: "Android",
-    hint: "Donde paso la mayor parte del tiempo",
     items: ["Jetpack Compose", "Material Design", "Room", "Coroutines", "Retrofit"],
   },
   {
     label: "Backend",
-    hint: "APIs y persistencia",
     items: ["Spring Boot", "Spring Security", "Hibernate", "REST", "PostgreSQL", "MySQL", "MongoDB"],
   },
   {
     label: "Entorno",
-    hint: "Herramientas y entrega",
     items: ["Git", "Docker", "Gradle", "Firebase", "Postman"],
   },
 ]
@@ -195,8 +190,8 @@ export const projects: Project[] = [
    partida guardada. Ficha / Inventario / Bitácora en lugar de
    Sobre mí / Habilidades / Proyectos. */
 export const navItems = [
-  { id: "about", label: "ficha", desc: "Quién" },
-  { id: "skills", label: "inventario", desc: "Con qué" },
+  { id: "about", label: "readme", desc: "Quién" },
+  { id: "skills", label: "skills", desc: "Con qué" },
   { id: "projects", label: "bitácora", desc: "Qué hice" },
   { id: "contact", label: "contacto", desc: "Dónde" },
 ] as const
