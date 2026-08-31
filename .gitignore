@@ -37,3 +37,6 @@ skills-lock.json
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Proyecto de referencia de v0: fuente del droide, no forma parte del build
+android-wireframe-component/
