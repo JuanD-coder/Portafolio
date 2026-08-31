@@ -105,8 +105,6 @@ export const skillGroups: SkillGroup[] = [
   },
 ]
 
-export const learning: string[] = ["Python", "React", "Next.js"]
-
 export const patterns: string[] = [
   "Arquitectura MVVM",
   "Clean Architecture y SOLID",

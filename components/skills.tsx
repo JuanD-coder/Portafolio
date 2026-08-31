@@ -4,17 +4,15 @@ import type { CSSProperties } from "react"
 import { SectionHeader } from "./section-header"
 import { AndroidMascot } from "./android-mascot"
 import { useReveal } from "@/hooks/use-reveal"
-import { learning, patterns, skillGroups } from "@/lib/content"
+import { skillGroups } from "@/lib/content"
 
 /**
- * Vuelve a la estructura de `develop`, que estaba mejor resuelta: un módulo
- * principal con la mascota y todo el stack, y dos cajas de apoyo debajo.
+ * Estructura de `develop`: un módulo con la mascota y el stack completo.
  *
- * Lo que cambia es el tratamiento, no el esqueleto:
- * - Los 17 <img> de img.shields.io pasan a texto agrupado por función. Eran
- *   17 peticiones externas y 17 colores de marca ajenos peleando entre sí.
- * - El módulo lleva barra de título, como el resto de piezas del sistema.
- * - Cada grupo declara cuántas piezas tiene con el medidor de rombos.
+ * Lo que cambia respecto a develop es el tratamiento, no el esqueleto: los
+ * 17 <img> de img.shields.io pasan a texto agrupado por función — eran 17
+ * peticiones externas y 17 colores de marca ajenos peleando entre sí — y el
+ * módulo lleva barra de título, como el resto de piezas del sistema.
  */
 
 function Slots({ used, total }: { used: number; total: number }) {
@@ -49,7 +47,6 @@ export function Skills() {
         accent="cyan"
       />
 
-      {/* ---- Módulo principal ---- */}
       <div className="window" data-reveal>
         <div className="window-bar">
           <span>core_stack</span>
@@ -91,52 +88,6 @@ export function Skills() {
               ))}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ---- Cajas de apoyo. Borde discontinuo, como en develop: son
-             contexto, no inventario. ---- */}
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <div
-          className="border-2 border-dashed border-border p-6"
-          data-reveal
-          style={{ "--reveal-delay": "60ms" } as CSSProperties}
-        >
-          <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-cyan">Cómo trabajo</h3>
-          <ul className="mt-4 space-y-2.5 text-base text-dim">
-            {patterns.map((p) => (
-              <li key={p} className="flex items-start gap-3">
-                <span aria-hidden="true" className="diamond mt-1.5 shrink-0 text-cyan" data-filled />
-                {p}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
-          className="border-2 border-dashed border-mag/50 p-6"
-          data-reveal
-          style={{ "--reveal-delay": "120ms" } as CSSProperties}
-        >
-          <h3 className="flex items-center justify-between gap-3 text-sm font-bold uppercase tracking-[0.2em] text-mag">
-            Sin equipar
-            <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
-              {learning.map((l) => (
-                <span key={l} className="diamond" />
-              ))}
-            </span>
-          </h3>
-          <p className="mt-4 text-sm text-dim">Aprendiendo ahora mismo</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {learning.map((item) => (
-              <li
-                key={item}
-                className="border-2 border-dashed border-mag/60 px-2.5 py-1 text-sm font-bold text-mag"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>
