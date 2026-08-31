@@ -102,7 +102,7 @@ export function Hero() {
                     rel="noopener noreferrer"
                     aria-label={label}
                     title={isPlaceholder(href) ? `${label} — pendiente de configurar` : label}
-                    className={`flex h-20 items-center justify-center text-white transition-colors ${hover} hover:text-black`}
+                    className={`flex h-20 items-center justify-center text-white transition-transform duration-75 active:translate-y-1 ${hover} hover:text-black`}
                   >
                     <Icon className="h-7 w-7" aria-hidden="true" />
                   </a>

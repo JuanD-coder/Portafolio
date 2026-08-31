@@ -54,26 +54,21 @@ export function Navigation() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => go("hero")}
-          className="font-display text-base font-bold tracking-tight text-white transition-colors hover:text-cyan md:text-lg"
+          data-accent="cyan"
+          className="btn-hard [--btn-drop:3px] px-2.5 py-1.5 font-display text-base font-bold tracking-tight text-white md:text-lg"
         >
           root@juand<span className="text-mag">:</span>~<span className="text-dim">#</span>
         </button>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-3 md:flex">
           {navItems.map((item) => {
-            const isActive = active === item.id
             return (
               <li key={item.id}>
                 <button
                   onClick={() => go(item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                  className={`px-3 py-2 text-sm font-medium tracking-wide transition-colors ${
-                    isActive ? "text-cyan" : "text-dim hover:text-white"
-                  }`}
+                  aria-current={active === item.id ? "true" : undefined}
+                  className="btn-hard [--btn-drop:3px] px-3 py-1.5 text-sm font-bold tracking-wide text-dim"
                 >
-                  <span aria-hidden="true" className={isActive ? "text-mag" : "text-transparent"}>
-                    ▸
-                  </span>{" "}
                   {item.label}
                 </button>
               </li>
@@ -86,7 +81,7 @@ export function Navigation() {
           aria-expanded={open}
           aria-controls="nav-mobile"
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          className="border-2 border-line p-2 text-white transition-colors hover:bg-line hover:text-black md:hidden"
+          className="btn-hard [--btn-drop:3px] p-2 text-white md:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -98,12 +93,13 @@ export function Navigation() {
             <li key={item.id}>
               <button
                 onClick={() => go(item.id)}
-                className={`flex w-full items-center justify-between border-b border-border px-6 py-4 text-left text-sm font-medium transition-colors hover:bg-line hover:text-black ${
-                  active === item.id ? "text-cyan" : "text-white"
+                aria-current={active === item.id ? "true" : undefined}
+                className={`flex w-full items-center justify-between border-b-2 border-l-8 border-border px-6 py-4 text-left text-sm font-bold uppercase tracking-wide transition-colors hover:bg-line hover:text-black ${
+                  active === item.id ? "border-l-mag bg-line text-black" : "border-l-transparent text-white"
                 }`}
               >
                 <span>{item.label}</span>
-                <span className="text-xs text-dim">{item.desc}</span>
+                <span className="text-xs opacity-60">{item.desc}</span>
               </button>
             </li>
           ))}

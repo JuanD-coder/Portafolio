@@ -163,6 +163,11 @@
     outline-offset: 3px;
   }
 
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
   ::selection {
     background: var(--mag);
     color: #fff;
@@ -445,6 +450,15 @@
 .window {
   display: flex;
   flex-direction: column;
+  /* La misma sombra sólida desplazada que llevan las entradas de bitácora
+     (.panel[data-weight="loud"]). Sin blur: es lo que hace que la ventana se
+     lea como una placa apoyada sobre la página y no como un recuadro
+     dibujado encima. */
+  box-shadow: var(--drop) var(--drop) 0 var(--mag);
+}
+
+.window[data-accent="cyan"] {
+  box-shadow: var(--drop) var(--drop) 0 var(--cyan);
 }
 
 .window > figcaption,
@@ -468,10 +482,18 @@
   overflow: hidden;
 }
 
-/* Botón físico: se hunde al pulsarlo. */
+/* Botón físico: se hunde al pulsarlo.
+
+   La sombra se parametriza en lugar de duplicar la primitiva: `--btn-drop`
+   gradúa el desplazamiento, así el mismo botón sirve en una barra de nav de
+   16px de alto (3px) y en una entrada de bitácora (6px). Al pulsar se
+   desplaza exactamente lo que mide la sombra, de modo que la pieza asienta
+   contra la página en vez de quedarse a medio camino. */
 .btn-hard {
+  --btn-drop: var(--drop);
+  --btn-shadow: var(--mag);
   border: var(--rule) solid var(--line);
-  box-shadow: 6px 6px 0 var(--mag);
+  box-shadow: var(--btn-drop) var(--btn-drop) 0 var(--btn-shadow);
   transition:
     background-color var(--dur-hover),
     color var(--dur-hover),
@@ -484,13 +506,23 @@
   color: #000;
 }
 
+/* El elemento activo de una nav queda hundido y relleno: es la misma señal
+   que da un botón pulsado, y se apoya en el aria-current que ya existe. */
+.btn-hard[aria-current="true"],
+.btn-hard[aria-pressed="true"] {
+  background: var(--line);
+  color: #000;
+  transform: translate(var(--btn-drop), var(--btn-drop));
+  box-shadow: 0 0 0 var(--btn-shadow);
+}
+
 .btn-hard:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--mag);
+  transform: translate(var(--btn-drop), var(--btn-drop));
+  box-shadow: 0 0 0 var(--btn-shadow);
 }
 
 .btn-hard[data-accent="cyan"] {
-  box-shadow: 6px 6px 0 var(--cyan);
+  --btn-shadow: var(--cyan);
 }
 
 .btn-hard[data-accent="cyan"]:hover {

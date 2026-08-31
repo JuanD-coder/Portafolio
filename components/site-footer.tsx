@@ -39,7 +39,8 @@ export function SiteFooter() {
 
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="self-start border-2 border-border px-3 py-1.5 text-sm font-bold uppercase tracking-[0.15em] text-dim transition-colors hover:border-line hover:text-white md:self-auto"
+          data-accent="cyan"
+          className="btn-hard [--btn-drop:4px] self-start px-4 py-2 text-sm font-bold uppercase tracking-[0.15em] text-white md:self-auto"
         >
           Volver arriba
         </button>

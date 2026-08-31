@@ -35,7 +35,7 @@ function Preview({ project }: { project: Project }) {
 
   if (isMobile) {
     return (
-      <div className="flex w-52 flex-col overflow-hidden border-2 border-line bg-void">
+      <div className="flex w-52 flex-col overflow-hidden border-2 border-line bg-void shadow-[6px_6px_0_var(--cyan)]">
         <div className="flex h-5 shrink-0 items-center justify-center gap-1 border-b-2 border-line">
           <span className="h-1 w-1 rounded-full bg-border" />
           <span className="h-1 w-6 rounded-full bg-border" />
@@ -46,7 +46,7 @@ function Preview({ project }: { project: Project }) {
   }
 
   return (
-    <figure className="window w-full max-w-sm">
+    <figure className="window w-full max-w-sm" data-accent="cyan">
       <figcaption>
         <span>{project.slug}</span>
         {/* Los tres controles de ventana, como en kimu-underground. */}
