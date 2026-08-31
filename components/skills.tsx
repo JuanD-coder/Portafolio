@@ -5,6 +5,7 @@ import { SectionHeader } from "./section-header"
 import { AndroidMascot } from "./android-mascot"
 import { useReveal } from "@/hooks/use-reveal"
 import { skillGroups } from "@/lib/content"
+import { brandIcons } from "@/lib/skill-icons"
 
 /**
  * Estructura de `develop`: un módulo con la mascota y el stack completo.
@@ -73,15 +74,39 @@ export function Skills() {
                     <Slots used={group.items.length} total={most} />
                   </h3>
                   <ul className="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <li
-                        key={item}
-                        className="fill-up border-2 border-border px-2.5 py-1 text-sm font-bold text-white hover:border-cyan hover:text-black"
-                        style={{ "--fill-color": "var(--cyan)" } as CSSProperties}
-                      >
-                        {item}
-                      </li>
-                    ))}
+                    {group.items.map((item) => {
+                      const brand = brandIcons[item]
+                      return (
+                        <li
+                          key={item}
+                          // El relleno sube en el color de la marca al pasar
+                          // por encima: el color está, pero como recompensa
+                          // al interactuar, no como 20 pastillas de colores
+                          // peleándose por la atención a la vez.
+                          className="fill-up group/chip flex items-center gap-2 border-2 border-border px-2.5 py-1.5 text-sm font-bold text-white hover:text-black"
+                          style={
+                            {
+                              "--fill-color": brand?.color ?? "var(--cyan)",
+                              borderColor: brand ? `${brand.color}55` : undefined,
+                            } as CSSProperties
+                          }
+                        >
+                          {brand ? (
+                            <svg
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0 transition-colors group-hover/chip:fill-black"
+                              style={{ fill: brand.color }}
+                            >
+                              <path d={brand.path} />
+                            </svg>
+                          ) : (
+                            <span aria-hidden="true" className="diamond shrink-0 text-dim" data-filled />
+                          )}
+                          {item}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
               ))}
