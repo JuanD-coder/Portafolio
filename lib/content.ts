@@ -111,11 +111,11 @@ export type Project = {
   /** Enlace público o "#". Repos privados de empresa quedan en "#". */
   repo: string
   demo: string
-  /** Captura real en /public. Vacío = se dibuja un marcador honesto. */
+  /** Captura en /public/projects (16:9; las de móvil pueden ser verticales).
+   *  Vacío = la tarjeta reserva el hueco con el ícono del tipo de proyecto. */
   image: string
-  /** Destacado = tarjeta grande arriba de todo. Pocos a propósito: un
-   *  reclutador mira 2 o 3 proyectos, así que van los más fuertes y los que
-   *  se pueden verificar. El resto va en la grilla compacta por categoría. */
+  /** Destacado = arriba de todo, en su propia fila. Tres a propósito: un
+   *  reclutador mira 2 o 3 proyectos, y tres llenan la fila sin huecos. */
   featured: boolean
   /** Cómo se usa y se acota la IA en el proyecto. Listar "LLMs" no prueba
    *  nada; decir qué hace el modelo y qué no se le deja decidir, sí. */
@@ -196,7 +196,7 @@ export const projects: Project[] = [
     repo: "#",
     demo: "https://encuesta-caficultores.vercel.app",
     image: "",
-    featured: true,
+    featured: false,
   },
   {
     slug: "reccon",

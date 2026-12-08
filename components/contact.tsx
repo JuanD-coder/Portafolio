@@ -6,6 +6,24 @@ import { SectionHeader } from "./section-header"
 import { useReveal } from "@/hooks/use-reveal"
 import { isPlaceholder, profile } from "@/lib/content"
 
+/** Retrato en braille que antes ocupaba el hero. Ahí competía con el nombre
+ *  y la propuesta; aquí cierra la página como una firma. */
+const ASCII = `⢸⣇⢹⣿⣿⣿⣿⣿⣿⣿⢿⡟⣿⣻⢿⣿⡷⢉⣾⣿⣮⡙⣿⣿⣿⡿⣿⣷⡈
+⠸⣿⡆⢻⣿⣿⡿⣏⢻⣟⡾⣽⣳⣯⣿⣥⠰⣇⣿⣿⣿⠟⣬⢳⣿⣷⢹⣿⣧
+⡇⣿⣿⣆⢻⣿⡽⣻⣆⠹⣿⣽⣿⣽⣷⣿⢆⣿⠜⠛⠋⠈⠛⠃⠙⣺⠼⣷⢿
+⣷⢨⣭⣭⣥⡡⣶⣟⣾⣰⡹⣿⣿⣿⣿⣿⢾⠁⣠⣶⠾⠿⢷⣶⣄⠈⢫⣟⣿
+⢿⡆⣿⣿⣿⣷⡝⣿⣿⣧⣗⣿⡿⣟⣿⣾⡇⣸⡟⣡⡐⡲⢦⡌⢻⣷⡀⢸⣿
+⣿⣿⡜⠘⠛⠛⠛⠋⢽⣷⣿⣯⣿⣿⣿⣿⣷⣿⡇⣿⠷⣻⣦⡭⢂⢿⣇⠈⣿
+⣿⠊⠀⣠⣤⡶⠶⣤⣤⣹⣿⣿⣿⣿⣿⣿⣿⣿⣿⡀⡜⣩⢿⣶⡟⣸⣿⣆⡉
+⠇⠀⣼⣿⢁⠰⠰⣤⢍⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡜⠯⢿⠻⢃⣟⢬⣭⣶
+⠄⢸⣿⡧⣿⣷⢻⣤⡯⢆⢹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣿⣿⣏⣚⣳⣵
+⠀⢸⣿⣿⡈⠤⠿⣻⣧⣿⠆⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣦⠠⣻⣿⣷⣌⠹⣯⢿⡟⢣⣿⣿⣿⣿⣿⣿⣿⢛⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+⣿⣧⡙⣿⣿⡿⢷⢶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣯⢸⣳⡜⢿⣿⣿⣿⣿⣿⣿⠇
+⣿⡛⣿⢦⡹⣓⣯⣭⡝⣿⣿⣿⣿⣿⣿⣿⣿⣿⡔⢧⣛⣸⣿⣿⣿⣿⡿⠃⣠
+⣾⡽⡆⢿⠼⡻⠞⣣⣼⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣿⣿⣿⣿⠿⠋⠀⣈⠁
+⣿⣽⣷⠀⠓⠷⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⠋⣡⠴⢮⡽⡹⢧`
+
 export function Contact() {
   const ref = useReveal<HTMLElement>()
 
@@ -68,6 +86,20 @@ export function Contact() {
             Escribir un correo
           </a>
           <p className="caret mt-3 text-sm text-dim">{profile.email}</p>
+
+          <figure className="window mt-10 w-fit" aria-hidden="true">
+            <figcaption>
+              <span>firma.txt</span>
+              <span className="flex items-center gap-1.5 text-sm leading-none">
+                <span>—</span>
+                <span>▢</span>
+                <span>✕</span>
+              </span>
+            </figcaption>
+            <pre className="window-body select-none bg-void p-3 text-[0.55rem] leading-[9px] text-dim sm:text-[0.65rem] sm:leading-[11px]">
+              {ASCII}
+            </pre>
+          </figure>
         </div>
 
         {/* Cada red es una tarjeta con borde duro: icono, nombre y destino.
@@ -75,7 +107,7 @@ export function Contact() {
             la esquina — es la estrella de Mario de kimu, que solo existe
             mientras interactúas. */}
         <ul
-          className="grid gap-4 sm:grid-cols-2 lg:col-span-7"
+          className="grid content-start gap-4 sm:grid-cols-2 lg:col-span-7"
           data-reveal
           style={{ "--reveal-delay": "100ms" } as CSSProperties}
         >

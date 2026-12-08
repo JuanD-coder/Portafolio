@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { Pause, Play } from "lucide-react"
 import * as THREE from "three"
 import type { Group, Material } from "three"
 
@@ -17,7 +16,8 @@ import type { Group, Material } from "three"
  *
  * 1. Sin OrbitControls (y sin @react-three/drei entera). El arrastre es
  *    propio y solo gira sobre el eje vertical: sin zoom ni paneo que dejen
- *    al droide fuera de cuadro. Un botón pausa y reanuda el giro.
+ *    al droide fuera de cuadro. Mantener el clic lo detiene; soltarlo lo
+ *    deja girar otra vez.
  * 2. Sin sus cinco capas CRT. La página ya tiene una capa CRT global;
  *    apilar otra encima repetiría el problema con el que empezó este
  *    portafolio: seis efectos a pantalla completa a la vez.
@@ -173,12 +173,11 @@ function Droid({ spin, dragRef }: { spin: boolean; dragRef: MutableRefObject<num
 export function AndroidDroid() {
   const hostRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
-  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(false)
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)")
-    // Con movimiento reducido arranca quieto, pero el botón puede encenderlo.
-    const sync = () => setPaused(query.matches)
+    const sync = () => setReduced(query.matches)
     sync()
     query.addEventListener("change", sync)
     return () => query.removeEventListener("change", sync)
@@ -198,13 +197,15 @@ export function AndroidDroid() {
   const drag = useRef(0)
   const lastX = useRef(0)
 
-  const spin = visible && !paused
+  // Mientras se mantiene el clic no gira solo: el usuario lo detiene o lo
+  // gira a mano arrastrando. Con movimiento reducido no gira nunca solo.
+  const spin = visible && !reduced && !dragging
 
   return (
     <div ref={hostRef} className="relative h-full w-full select-none">
       <div
         role="img"
-        aria-label="Mascota de Android en malla de alambre. Arrástrala para girarla."
+        aria-label="Mascota de Android en malla de alambre. Mantén pulsado para detenerla y arrastra para girarla."
         // pan-y: el arrastre horizontal gira al droide y el vertical sigue
         // haciendo scroll en móvil.
         className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
@@ -234,16 +235,6 @@ export function AndroidDroid() {
           <Droid spin={spin} dragRef={drag} />
         </Canvas>
       </div>
-
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        aria-pressed={paused}
-        aria-label={paused ? "Reanudar giro" : "Detener giro"}
-        className="btn-hard absolute right-0 bottom-0 grid h-11 w-11 place-items-center text-white"
-      >
-        {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-      </button>
     </div>
   )
 }

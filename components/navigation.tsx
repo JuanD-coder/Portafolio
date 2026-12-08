@@ -1,8 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Menu, X } from "lucide-react"
+import { Cpu, FolderGit2, Mail, Menu, User, X, type LucideIcon } from "lucide-react"
 import { navItems } from "@/lib/content"
+
+/** Un ícono por sección: se reconoce la sección antes de leer la etiqueta. */
+const NAV_ICONS: Record<(typeof navItems)[number]["id"], LucideIcon> = {
+  projects: FolderGit2,
+  skills: Cpu,
+  about: User,
+  contact: Mail,
+}
 
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false)
@@ -61,13 +69,15 @@ export function Navigation() {
 
         <ul className="hidden items-center gap-3 md:flex">
           {navItems.map((item) => {
+            const Icon = NAV_ICONS[item.id]
             return (
               <li key={item.id}>
                 <button
                   onClick={() => go(item.id)}
                   aria-current={active === item.id ? "true" : undefined}
-                  className="btn-hard [--btn-drop:3px] px-4 py-2.5 text-sm font-bold tracking-wide text-dim"
+                  className="btn-hard [--btn-drop:3px] flex items-center gap-2 px-4 py-2.5 text-sm font-bold tracking-wide text-dim"
                 >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                   {item.label}
                 </button>
               </li>
@@ -88,7 +98,9 @@ export function Navigation() {
 
       {open && (
         <ul id="nav-mobile" className="border-t-2 border-line bg-void md:hidden">
-          {navItems.map((item) => (
+          {navItems.map((item) => {
+            const Icon = NAV_ICONS[item.id]
+            return (
             <li key={item.id}>
               <button
                 onClick={() => go(item.id)}
@@ -97,11 +109,15 @@ export function Navigation() {
                   active === item.id ? "border-l-mag bg-line text-black" : "border-l-transparent text-white"
                 }`}
               >
-                <span>{item.label}</span>
+                <span className="flex items-center gap-3">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  {item.label}
+                </span>
                 <span className="text-xs opacity-60">{item.desc}</span>
               </button>
             </li>
-          ))}
+            )
+          })}
         </ul>
       )}
     </nav>
