@@ -144,11 +144,6 @@ export function Contact() {
             <figure className="window h-full">
               <figcaption>
                 <span>firma.txt</span>
-                <span className="flex items-center gap-1.5 text-sm leading-none">
-                  <span>—</span>
-                  <span>▢</span>
-                  <span>✕</span>
-                </span>
               </figcaption>
               <pre className="window-body grid flex-1 select-none place-items-center bg-void p-3 text-[0.8rem] leading-[13px] text-dim">
                 {ASCII}

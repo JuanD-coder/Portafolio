@@ -381,3 +381,8 @@ export const navItems = [
   { id: "about", label: "sobre mí", desc: "Quién" },
   { id: "contact", label: "contacto", desc: "Dónde" },
 ] as const
+
+/** ¿El proyecto usa esta tecnología? Lo entre paréntesis es aclaración:
+ *  la skill "LLMs (OpenRouter)" cuenta los proyectos con "LLMs". */
+export const usesTech = (project: Project, tech: string) =>
+  project.stack.includes(tech.replace(/\s*\(.*\)$/, ""))

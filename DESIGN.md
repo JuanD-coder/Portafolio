@@ -48,6 +48,7 @@ se entiende qué hago; después se disfruta cómo se ve.
 | **Regla estructural** | Bordes de 2 px (`--rule`) o 4 px (`--rule-heavy`) en `--line`. La regla separa; el color señala. |
 | **Neón con mesura** | Fucsia y cian son señales (acción, estado, acento), no relleno. El color de marca de cada tecnología aparece al interactuar. |
 | **Contenido primero** | Las tarjetas muestran lo esencial; el resto vive en el detalle. Nada se oculta detrás de una animación. |
+| **Si parece clickeable, funciona** | Nada imita un control sin serlo: sin botones de ventana, menús, flechas de navegador ni pestañas de adorno. Hover, relleno o sombra de botón solo en lo que responde al clic. Lo decorativo es quieto y lleva `aria-hidden`. |
 | **Hechos, no adornos** | Sin métricas inventadas ni barras de "nivel" de skills. Si no hay número, no se pone. |
 | **Movimiento con sentido** | Cada animación cuenta algo: entra, se enciende, se apaga, se eleva. Con `prefers-reduced-motion` todo queda en su estado final. |
 
@@ -125,11 +126,11 @@ Reutilizar antes de escribir CSS nuevo.
 
 | Clase / componente | Qué es |
 |---|---|
-| `.window` + `.window-bar` / `figcaption` + `.window-body` | Ventana de sistema con barra de título clara. Contenedor principal de módulos. |
+| `.window` + `.window-bar` / `figcaption` + `.window-body` | Ventana de sistema con barra de título clara: solo el nombre del archivo y, si hace falta, una pista de uso. Sin botones falsos de minimizar o cerrar. |
 | `.panel` (`data-weight="quiet" \| "loud"`) | Panel con borde; `loud` suma la sombra fucsia (destacados). |
 | `.btn-hard` | Botón de borde duro con sombra sólida. Hover: se rellena. Activo, `aria-current`, `aria-pressed` o `aria-selected`: se hunde. |
-| `.fill-up` | Relleno que sube desde abajo al pasar el mouse, en `--fill-color`. |
-| `.diamond` (`data-filled`) | Rombo decorativo de las barras de ventana. |
+| `.fill-up` | Relleno que sube desde abajo al pasar el mouse, en `--fill-color`. Solo en elementos que responden al clic. |
+| `.diamond` (`data-filled`) | Rombo de viñeta en listas. No va en barras de título: ahí parecería un control. |
 | `.title-hard` | Título con sombra de bloque. |
 | `.rule-dash` | Regla punteada bajo los headers de sección. |
 | `.caret` | Cursor de terminal parpadeante tras un texto. |
@@ -138,11 +139,22 @@ Reutilizar antes de escribir CSS nuevo.
 | `SectionHeader` | Barra de comando (`$ comando`) + h2 + regla. Toda sección empieza así. |
 | `TechIcon` | Logo de tecnología (simple-icons) o ícono genérico de lucide. |
 
+### Skills
+
+- Cada chip con proyectos es un botón: muestra en cuántos se usa (`Kotlin | 2`)
+  y al hacer clic abre Proyectos filtrado por esa tecnología.
+- Los chips sin proyectos son etiquetas quietas, sin hover.
+- El filtro viaja por el evento `projects:tech` (`showProjectsWith` en
+  `components/projects.tsx`); la comparación ignora lo entre paréntesis
+  (`usesTech`).
+
 ### Proyectos
 
 - **Pestañas de filtro**: Destacados · Web · Móvil · Backend e IA ·
   Producto · Todos. Mostrar solo lo elegido; flechas del teclado para
-  recorrerlas.
+  recorrerlas. Un filtro por tecnología (desde Skills) se muestra como
+  "Con React · 3 proyectos" con su botón "Quitar filtro"; elegir una
+  pestaña también lo quita.
 - **Tarjeta** (`ProjectCard`): solo lo esencial, en alturas fijas
   (`min-h-[Nlh]` + `line-clamp`) para que todas midan igual. Portada 16:9,
   tipo · año · estado, título, pitch, empresa · rol, 4 chips + "+N" y "Ver
@@ -151,13 +163,13 @@ Reutilizar antes de escribir CSS nuevo.
   `resultado.log`, `equipo.yml`, `build.gradle.kts`/`package.json`,
   `links.txt`) en este orden: qué resuelve, IA, resultado, para quién y
   rol, stack, enlaces.
-  - **App móvil → IDE de Android**: barra de menú, árbol del proyecto y
-    pestañas que llevan a cada bloque, editor con números de línea a la
-    izquierda, emulador "Running devices" con las capturas a la derecha y
-    barra de estado abajo.
-  - **Web, backend y producto → navegador**: pestaña, barra de dirección
-    (la demo real o `privado://slug`), la captura como página y un panel
-    "Elements" con la ficha.
+  - **App móvil → IDE de Android**: árbol del proyecto y pestañas que
+    llevan a cada bloque, editor con números de línea a la izquierda,
+    emulador "Running devices" con las capturas (y flechas si hay varias)
+    a la derecha, barra de estado con estado, años y lenguaje.
+  - **Web, backend y producto → navegador**: pestaña con el título, barra
+    de dirección con la demo real (y "Abrir") o `privado://slug`, la
+    captura como página y una "Ficha del proyecto" al costado.
 
 ### Imágenes
 

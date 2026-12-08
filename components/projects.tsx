@@ -1,8 +1,7 @@
 "use client"
 
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react"
 import {
-  ArrowLeft,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -15,8 +14,6 @@ import {
   Lightbulb,
   Lock,
   Monitor,
-  Play,
-  RotateCw,
   Server,
   Smartphone,
   X,
@@ -25,7 +22,7 @@ import {
 import { SectionHeader } from "./section-header"
 import { TechIcon } from "./tech-icon"
 import { useReveal } from "@/hooks/use-reveal"
-import { isPlaceholder, projects, type Project } from "@/lib/content"
+import { isPlaceholder, projects, usesTech, type Project } from "@/lib/content"
 
 const KIND: Record<Project["kind"], { label: string; Icon: LucideIcon }> = {
   web: { label: "Web", Icon: Monitor },
@@ -52,6 +49,15 @@ const TABS: { id: Tab; label: string; note: string }[] = [
 const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)]
 const byTab = (tab: Tab) =>
   tab === "featured" ? ordered.filter((p) => p.featured) : tab === "all" ? ordered : ordered.filter((p) => p.kind === tab)
+
+/** Evento con el que Skills pide ver los proyectos de una tecnología. */
+const TECH_EVENT = "projects:tech"
+
+/** Muestra Proyectos filtrado por `tech` y baja hasta ahí. */
+export function showProjectsWith(tech: string) {
+  window.dispatchEvent(new CustomEvent(TECH_EVENT, { detail: tech }))
+  document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
+}
 
 /** Tipo · año · estado. */
 function Meta({ project }: { project: Project }) {
@@ -315,7 +321,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
 
   return (
     <>
-      {/* Barra de título con menú, como la de un IDE. */}
+      {/* Barra de título del IDE: nombre del proyecto y cerrar. */}
       <div className="flex shrink-0 items-center gap-4 border-b-2 border-line bg-panel px-3 py-1.5 text-xs">
         <span className="flex items-center gap-2 font-bold text-white">
           <span aria-hidden="true" className="grid h-5 w-5 place-items-center bg-droid text-[0.6rem] text-black">
@@ -323,16 +329,9 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
           </span>
           {project.slug}
         </span>
-        <span aria-hidden="true" className="hidden gap-4 text-dim md:flex">
-          {["File", "Edit", "View", "Code", "Build", "Run"].map((m) => (
-            <span key={m}>{m}</span>
-          ))}
+        <span className="ml-auto">
+          <CloseButton onClose={onClose} dark />
         </span>
-        <span aria-hidden="true" className="ml-auto hidden items-center gap-2 border border-border px-2 py-0.5 text-dim sm:flex">
-          <span className="text-white">app</span>
-          <Play className="h-3.5 w-3.5 fill-droid text-droid" />
-        </span>
-        <CloseButton onClose={onClose} dark />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[13rem_1fr_21rem] lg:overflow-hidden">
@@ -485,12 +484,15 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
       </div>
 
       {/* Barra de estado */}
-      <div aria-hidden="true" className="flex shrink-0 items-center gap-4 border-t-2 border-line bg-panel px-3 py-1 text-xs text-dim">
-        <span className={project.status === "activo" ? "text-droid" : ""}>● {project.status}</span>
+      {/* Barra de estado: estado real, años y lenguaje principal. */}
+      <p className="flex shrink-0 items-center gap-4 border-t-2 border-line bg-panel px-3 py-1 text-xs text-dim">
+        <span className={project.status === "activo" ? "text-droid" : ""}>
+          <span aria-hidden="true">● </span>
+          {project.status}
+        </span>
         <span>{project.year}</span>
-        <span className="hidden sm:inline">{project.stack[0]}</span>
-        <span className="ml-auto hidden sm:inline">UTF-8 · LF</span>
-      </div>
+        <span className="ml-auto">{project.stack[0]}</span>
+      </p>
     </>
   )
 }
@@ -512,11 +514,6 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
     <>
       {/* Pestaña */}
       <div className="flex shrink-0 items-end gap-3 border-b-2 border-line bg-void px-3 pt-2">
-        <span aria-hidden="true" className="flex gap-1.5 pb-2.5">
-          <span className="h-2.5 w-2.5 bg-mag" />
-          <span className="h-2.5 w-2.5 bg-cyan" />
-          <span className="h-2.5 w-2.5 bg-line" />
-        </span>
         <span className="flex max-w-xs min-w-0 items-center gap-2 border-2 border-b-0 border-line bg-panel px-3 py-1.5 text-xs text-white">
           <Globe className="h-3.5 w-3.5 shrink-0 text-cyan" aria-hidden="true" />
           <span className="truncate">{project.title}</span>
@@ -528,11 +525,6 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
 
       {/* Barra de dirección */}
       <div className="flex shrink-0 items-center gap-3 border-b-2 border-border bg-panel px-3 py-2 text-xs">
-        <span aria-hidden="true" className="hidden gap-2 text-dim sm:flex">
-          <ArrowLeft className="h-4 w-4" />
-          <ArrowRight className="h-4 w-4" />
-          <RotateCw className="h-4 w-4" />
-        </span>
         <span className="flex min-w-0 flex-1 items-center gap-2 border border-border bg-void px-3 py-1.5">
           <Lock className={`h-3.5 w-3.5 shrink-0 ${live ? "text-cyan" : "text-dim"}`} aria-hidden="true" />
           <span className="truncate text-white">{url}</span>
@@ -597,10 +589,8 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
 
         {/* Inspector */}
         <aside aria-label="Ficha del proyecto" className="flex flex-col border-t-2 border-line bg-void lg:overflow-y-auto lg:border-t-0 lg:border-l-2">
-          <p aria-hidden="true" className="flex gap-4 border-b-2 border-border px-4 py-2 text-xs text-dim">
-            <span className="border-b-2 border-mag pb-0.5 text-white">Elements</span>
-            <span>Console</span>
-            <span>Network</span>
+          <p className="border-b-2 border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-dim">
+            Ficha del proyecto
           </p>
           <div className="flex flex-col gap-7 p-6">
             {facts.map((f, i) => (
@@ -658,9 +648,18 @@ export function Projects() {
   // Cuenta las aperturas: remonta el detalle para que su cascada se repita.
   const [session, setSession] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
+  // Filtro por tecnología, pedido desde Skills. Gana sobre la pestaña
+  // hasta que se elige una pestaña o se quita.
+  const [tech, setTech] = useState<string | null>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const items = byTab(tab)
+  const items = tech ? ordered.filter((p) => usesTech(p, tech)) : byTab(tab)
   const current = TABS.find((t) => t.id === tab)!
+
+  useEffect(() => {
+    const onTech = (e: Event) => setTech((e as CustomEvent<string>).detail)
+    window.addEventListener(TECH_EVENT, onTech)
+    return () => window.removeEventListener(TECH_EVENT, onTech)
+  }, [])
 
   const open = (project: Project) => {
     setSelected(project)
@@ -675,6 +674,7 @@ export function Projects() {
     e.preventDefault()
     const next = (index + delta + TABS.length) % TABS.length
     setTab(TABS[next].id)
+    setTech(null)
     tabRefs.current[next]?.focus()
   }
 
@@ -698,10 +698,13 @@ export function Projects() {
                 }}
                 role="tab"
                 id={`tab-projects-${t.id}`}
-                aria-selected={isSelected}
+                aria-selected={isSelected && !tech}
                 aria-controls="projects-panel"
                 tabIndex={isSelected ? 0 : -1}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  setTab(t.id)
+                  setTech(null)
+                }}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className="btn-hard [--btn-drop:3px] flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-[0.15em] text-white"
               >
@@ -711,7 +714,23 @@ export function Projects() {
             )
           })}
         </div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{current.note}</p>
+        {tech ? (
+          <p className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-dim" role="status">
+            <span>
+              Con <span className="text-cyan">{tech}</span> · {items.length}{" "}
+              {items.length === 1 ? "proyecto" : "proyectos"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setTech(null)}
+              className="btn-hard [--btn-drop:3px] flex items-center gap-1.5 px-3 py-2 text-white"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> Quitar filtro
+            </button>
+          </p>
+        ) : (
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{current.note}</p>
+        )}
       </div>
 
       <div
@@ -719,7 +738,7 @@ export function Projects() {
         id="projects-panel"
         aria-labelledby={`tab-projects-${tab}`}
         // key: remonta la grilla al cambiar de filtro para que la cascada se repita.
-        key={tab}
+        key={`${tab}-${tech}`}
         className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
       >
         {items.map((project, i) => (
