@@ -138,7 +138,8 @@ export const projectData: ProjectData[] = [
     stack: ["Python", "FastAPI", "OpenCV", "React", "three.js", "Docker"],
     repo: "#",
     demo: "#",
-    image: "",
+    image: "/projects/acc-terra.webp",
+    gallery: ["/projects/acc-terra-3d.webp", "/projects/acc-terra-fincas.webp"],
     featured: true,
   },
   {
