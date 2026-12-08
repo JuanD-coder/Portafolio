@@ -33,7 +33,7 @@ export function SectionHeader({
       </div>
 
       <h2
-        className="title-hard mt-5 font-display text-5xl font-bold uppercase leading-[0.85] text-white sm:text-6xl lg:text-7xl"
+        className="title-hard mt-4 font-display text-4xl font-bold uppercase leading-[0.85] text-white sm:text-5xl lg:text-6xl"
         data-accent={accent}
       >
         {title}

@@ -2,6 +2,7 @@
 
 import { Github, Linkedin, Mail } from "lucide-react"
 import { profile } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
 
 /**
  * Salió de dentro de <section id="contact">, donde era semánticamente parte
@@ -9,6 +10,8 @@ import { profile } from "@/lib/content"
  * se eliminó: ocupaba un cuarto del pie sin decir nada de nadie.
  */
 export function SiteFooter() {
+  const { t } = useLocale()
+
   return (
     <footer className="relative z-10 border-t-4 border-line">
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
@@ -21,7 +24,7 @@ export function SiteFooter() {
           {[
             { href: profile.github, label: "GitHub", Icon: Github },
             { href: profile.linkedin, label: "LinkedIn", Icon: Linkedin },
-            { href: `mailto:${profile.email}`, label: "Correo", Icon: Mail },
+            { href: `mailto:${profile.email}`, label: t.email, Icon: Mail },
           ].map(({ href, label, Icon }) => (
             <li key={label}>
               <a
@@ -42,7 +45,7 @@ export function SiteFooter() {
           data-accent="cyan"
           className="btn-hard [--btn-drop:4px] self-start px-4 py-2 text-sm font-bold uppercase tracking-[0.15em] text-white md:self-auto"
         >
-          Volver arriba
+          {t.footer.top}
         </button>
       </div>
     </footer>

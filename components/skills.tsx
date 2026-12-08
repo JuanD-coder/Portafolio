@@ -3,114 +3,96 @@
 import type { CSSProperties } from "react"
 import { SectionHeader } from "./section-header"
 import { AndroidMascot } from "./android-mascot"
+import { TechIcon, techColor } from "./tech-icon"
+import { showProjectsWith } from "./projects"
 import { useReveal } from "@/hooks/use-reveal"
-import { skillGroups } from "@/lib/content"
-import { brandIcons } from "@/lib/skill-icons"
+import { usesTech } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
 
 /**
- * Estructura de `develop`: un módulo con la mascota y el stack completo.
+ * Un módulo con la mascota y el stack completo, agrupado por función.
  *
- * Lo que cambia respecto a develop es el tratamiento, no el esqueleto: los
- * 17 <img> de img.shields.io pasan a texto agrupado por función — eran 17
- * peticiones externas y 17 colores de marca ajenos peleando entre sí — y el
- * módulo lleva barra de título, como el resto de piezas del sistema.
+ * Compacto a propósito: el droide tiene un tamaño fijo en vez de estirarse a
+ * la altura de la grilla, y cada grupo es una etiqueta corta más sus chips.
+ * Antes cada grupo llevaba un título de 34 px y la grilla dejaba bloques
+ * vacíos; la información es la misma en la mitad de alto.
+ *
+ * Sin rombos de "nivel" por grupo: un reclutador los lee como porcentaje de
+ * dominio, el mismo problema de las barras de skills.
+ *
+ * Cada chip con proyectos es un botón: dice en cuántos la usé y lleva a
+ * Proyectos filtrado por esa tecnología. Los que no aparecen en ningún
+ * proyecto son una etiqueta quieta, sin hover que prometa un clic.
  */
-
-function Slots({ used, total }: { used: number; total: number }) {
-  return (
-    <span className="flex shrink-0 items-center gap-1" aria-label={`${used} de ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="diamond"
-          {...(i < used ? { "data-filled": "" } : {})}
-        />
-      ))}
-    </span>
-  )
-}
-
 export function Skills() {
+  const { t, projects, skillGroups } = useLocale()
   const ref = useReveal<HTMLElement>()
-  const most = Math.max(...skillGroups.map((g) => g.items.length))
 
   return (
     <section
       id="skills"
       ref={ref}
-      className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8"
+      className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <SectionHeader
-        command="ls ~/skills"
-        title="Skills"
-        note="Con qué trabajo"
-        accent="cyan"
-      />
+      <SectionHeader command="ls ~/skills" title={t.skills.title} note={t.skills.note} accent="cyan" />
 
       <div className="window" data-reveal>
         <div className="window-bar">
-          <span>core_stack</span>
-          <span aria-hidden="true" className="flex items-center gap-1.5">
-            <span className="diamond" data-filled />
-            <span className="diamond" data-filled />
-            <span className="diamond" />
-          </span>
+          <span>{t.skills.bar}</span>
         </div>
 
-        <div className="window-body bg-panel p-6 sm:p-8">
-          <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-stretch lg:gap-12">
-            <div className="h-56 w-44 shrink-0 sm:h-64 sm:w-56 lg:h-auto lg:w-64">
-              <AndroidMascot />
-            </div>
+        <div className="window-body flex flex-col items-center gap-6 bg-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8">
+          <div className="h-52 w-44 shrink-0 sm:h-60 sm:w-52">
+            <AndroidMascot />
+          </div>
 
-            <div className="grid min-w-0 flex-1 gap-x-10 gap-y-8 sm:grid-cols-2">
-              {skillGroups.map((group) => (
-                <div key={group.label} className="min-w-0">
-                  <h3 className="flex items-center justify-between gap-3 border-b-2 border-border pb-2">
-                    <span className="font-display text-xl font-bold uppercase text-white">
-                      {group.label}
-                    </span>
-                    <Slots used={group.items.length} total={most} />
-                  </h3>
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {group.items.map((item) => {
-                      const brand = brandIcons[item]
+          <div className="grid w-full min-w-0 flex-1 gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+            {skillGroups.map((group) => (
+              <div key={group.label} className="min-w-0">
+                <h3 className="border-b border-border pb-1.5 text-xs font-bold uppercase tracking-[0.2em] text-mag">
+                  {group.label}
+                </h3>
+                <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                  {group.items.map((item) => {
+                    const color = techColor(item)
+                    const count = projects.filter((p) => usesTech(p, item)).length
+                    const chip = "flex items-center gap-1.5 border-2 border-border px-2 py-1 text-xs font-bold text-white"
+
+                    if (!count) {
                       return (
-                        <li
-                          key={item}
-                          // El relleno sube en el color de la marca al pasar
-                          // por encima: el color está, pero como recompensa
-                          // al interactuar, no como 20 pastillas de colores
-                          // peleándose por la atención a la vez.
-                          className="fill-up group/chip flex items-center gap-2 border-2 border-border px-2.5 py-1.5 text-sm font-bold text-white hover:text-black"
-                          style={
-                            {
-                              "--fill-color": brand?.color ?? "var(--cyan)",
-                              borderColor: brand ? `${brand.color}55` : undefined,
-                            } as CSSProperties
-                          }
-                        >
-                          {brand ? (
-                            <svg
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                              className="h-4 w-4 shrink-0 transition-colors group-hover/chip:fill-black"
-                              style={{ fill: brand.color }}
-                            >
-                              <path d={brand.path} />
-                            </svg>
-                          ) : (
-                            <span aria-hidden="true" className="diamond shrink-0 text-dim" data-filled />
-                          )}
+                        <li key={item} className={chip}>
+                          <TechIcon name={item} className="h-3.5 w-3.5" />
                           {item}
                         </li>
                       )
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
+                    }
+
+                    return (
+                      <li key={item}>
+                        <button
+                          type="button"
+                          onClick={() => showProjectsWith(item)}
+                          aria-label={t.skills.chip(item, count)}
+                          // El relleno sube en el color de la marca: el color
+                          // es la respuesta al puntero, no decorado fijo.
+                          className={`fill-up group/chip ${chip} hover:text-black`}
+                          style={
+                            {
+                              "--fill-color": color ?? "var(--cyan)",
+                              borderColor: color ? `${color}55` : undefined,
+                            } as CSSProperties
+                          }
+                        >
+                          <TechIcon name={item} className="h-3.5 w-3.5 group-hover/chip:text-black" />
+                          {item}
+                          <span className="border-l border-current pl-1.5 text-cyan group-hover/chip:text-black">{count}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Prompt de terminal ">_" en píxeles: fucsia y cian sobre el void, con el
+       marco de línea del sitio. Grilla de 16 para que se vea nítido a 16 px. -->
+  <rect width="16" height="16" fill="#ede9f2"/>
+  <rect x="1" y="1" width="14" height="14" fill="#0b090f"/>
+  <g fill="#f04fb4">
+    <rect x="3" y="4" width="2" height="1"/>
+    <rect x="4" y="5" width="2" height="1"/>
+    <rect x="5" y="6" width="2" height="1"/>
+    <rect x="6" y="7" width="2" height="2"/>
+    <rect x="5" y="9" width="2" height="1"/>
+    <rect x="4" y="10" width="2" height="1"/>
+    <rect x="3" y="11" width="2" height="1"/>
+  </g>
+  <rect x="9" y="10" width="4" height="2" fill="#4fe3e3"/>
+</svg>

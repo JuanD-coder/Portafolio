@@ -1,8 +1,10 @@
 /**
- * Contenido del portafolio.
+ * Contenido del portafolio: solo los datos que no dependen del idioma (slug,
+ * tipo, año, estado, stack, enlaces, imágenes). El texto que se traduce vive
+ * en `lib/i18n/es.ts` y `lib/i18n/en.ts`, y se junta con estos datos en
+ * `lib/i18n/index.tsx`. Así un proyecto se define una sola vez.
  *
- * Todo el texto y los datos viven aquí para que editarlos no obligue a tocar
- * el markup de las secciones. Los campos marcados con TODO son marcadores
+ * Editar los datos no obliga a tocar el markup de las secciones. Los campos marcados con TODO son marcadores
  * heredados: un reclutador que ve "tu@email.com" lee "esto no está terminado",
  * así que son lo primero que conviene reemplazar.
  */
@@ -10,179 +12,278 @@
 export const profile = {
   handle: "JuanD-coder",
   name: "Juan David",
-  /** El handle en katakana. kimu firma como キム junto a su nick latino; es
-   *  su guiño más discreto y el que no cansa a la segunda visita. */
-  kana: "フアン",
-  role: "Android & Spring Boot",
+  company: "Amazonian Coffee Co.",
   location: "Colombia",
   // TODO: año en que empezaste a programar. De aquí sale el "nivel" de la
   // ficha, que se calcula solo en vez de quedarse desactualizado.
   codingSince: 2021,
-  // TODO: reemplazar por el correo real.
-  email: "tu@email.com",
+  email: "gutirrezvidalj@gmail.com",
   github: "https://github.com/JuanD-coder",
-  // TODO: reemplazar por la URL real de LinkedIn.
-  linkedin: "https://linkedin.com/in/tu-perfil",
+  linkedin: "https://www.linkedin.com/in/Juan-D-Vidal",
   // TODO: subir el CV a /public y apuntar aquí (p. ej. "/cv-juan-david.pdf").
   resume: "",
-  /** Retrato de la ficha: foto, avatar o chibi en /public.
-   *  Vacío = se dibuja un marco vacío en su lugar, no una imagen prestada. */
-  portrait: "",
+  /** Retrato de la ficha. Por ahora el avatar público de GitHub: un marco
+   *  que dice "pendiente" se lee como sitio sin terminar. Cambiar por una
+   *  foto en /public cuando exista. */
+  portrait: "https://github.com/JuanD-coder.png?size=320",
 } as const
+
+/** Años programando. Se calcula: un número escrito a mano envejece solo. */
+export const yearsCoding = () => new Date().getFullYear() - profile.codingSince
 
 /** ¿Hay algún marcador sin resolver? Las secciones lo usan para no presumir
  *  enlaces muertos como si funcionaran. */
 export const isPlaceholder = (value: string) =>
   value === "" || value === "#" || value.includes("tu-perfil") || value.includes("tu@email")
 
-export const bio = [
-  "Construyo aplicaciones Android nativas y las APIs que las alimentan.",
-  "Mi terreno es el ecosistema Android: Kotlin, Jetpack Compose y arquitecturas que sobreviven al crecimiento de la app. Del lado del servidor trabajo con Spring Boot y Java, porque una app móvil sólida rara vez termina en el dispositivo.",
-  "Trabajo desde Colombia, en Arch Linux, con preferencia por MVVM, código tipado y las cosas hechas una sola vez y bien.",
-] as const
-
-/** Bloque de stats de la ficha. Vocabulario de rol, datos reales: el "nivel"
- *  son los años programando y se calcula, no se escribe a mano. */
-export const stats = (): ReadonlyArray<[string, string]> => [
-  ["nick", profile.kana],
-  ["nivel", String(new Date().getFullYear() - profile.codingSince)],
-  ["clase", "Android"],
-  ["subclase", "Backend JVM"],
-  ["base", profile.location],
+/** Datos de la ficha. Solo lo que un reclutador usa: rol, experiencia,
+ *  dónde y para quién. El "nivel" se calcula, no se escribe a mano. */
+export const stats = (t: {
+  keys: [string, string, string, string]
+  role: string
+  years: (n: number) => string
+}): ReadonlyArray<[string, string]> => [
+  [t.keys[0], t.role],
+  [t.keys[1], t.years(yearsCoding())],
+  [t.keys[2], profile.company],
+  [t.keys[3], profile.location],
 ]
 
-/** Texto de la cinta. Se repite dos veces en el DOM para que el bucle empalme. */
-export const tickerItems = [
-  "abierto a proyectos",
-  "android nativo",
-  "kotlin · jetpack compose",
-  "spring boot · java",
-  "arch linux",
-  profile.location,
-] as const
-
-/** Lectura tipo `neofetch`: el formato nativo de quien vive en una terminal.
- *  Alimenta la pestaña Setup del readme. */
-export const fetchData: ReadonlyArray<[string, string]> = [
-  ["os", "Arch Linux x86_64"],
-  ["shell", "zsh"],
-  ["editor", "Android Studio / IntelliJ"],
-  ["lang", "Kotlin · Java"],
-  ["runtime", "Android · JVM"],
-  ["arch", "MVVM · Clean Architecture"],
-  ["db", "PostgreSQL · Room"],
-  ["locale", "es_CO.UTF-8"],
-]
-
-export type SkillGroup = {
-  label: string
-  items: string[]
-}
+export type SkillGroupId = "languages" | "mobile" | "web" | "backend" | "tooling"
 
 /** El stack como inventario: agrupado por para qué sirve cada cosa, no como
  *  una nube de logos. El orden y la categoría dicen algo; 17 badges de
- *  colores no decían nada. */
-export const skillGroups: SkillGroup[] = [
+ *  colores no decían nada. Los nombres de tecnologías no se traducen. */
+export const skillGroupData: { id: SkillGroupId; items: string[] }[] = [
+  { id: "languages", items: ["Kotlin", "Python", "TypeScript", "Java", "SQL"] },
+  { id: "mobile", items: ["Jetpack Compose", "Room", "Hilt", "Media3", "Coroutines", "React Native"] },
+  { id: "web", items: ["Next.js", "React", "Tailwind CSS", "Vite"] },
   {
-    label: "Lenguajes",
-    items: ["Kotlin", "Java", "SQL", "TypeScript"],
+    id: "backend",
+    items: ["FastAPI", "Spring Boot", "Supabase", "PostgreSQL", "SQLite", "REST", "LLMs (OpenRouter)"],
   },
-  {
-    label: "Android",
-    items: ["Jetpack Compose", "Material Design", "Room", "Coroutines", "Retrofit"],
-  },
-  {
-    label: "Backend",
-    items: ["Spring Boot", "Spring Security", "Hibernate", "REST", "PostgreSQL", "MySQL", "MongoDB"],
-  },
-  {
-    label: "Tooling",
-    items: ["Git", "Docker", "Gradle", "Firebase", "Postman"],
-  },
+  { id: "tooling", items: ["Git", "Docker", "Vercel", "Railway", "Firebase", "Gradle"] },
 ]
 
-export const patterns: string[] = [
-  "Arquitectura MVVM",
-  "Clean Architecture y SOLID",
-  "Flujos reactivos y estado unidireccional",
-  "Interfaces nativas optimizadas",
-]
+export type SkillGroup = { label: string; items: string[] }
 
-export type Project = {
-  slug: string
+export type Slug =
+  | "acc-terra"
+  | "crm-acc"
+  | "kapy"
+  | "encuesta-caficultores"
+  | "reccon"
+  | "otobit"
+  | "cafe-verde"
+  | "precio-cafe-verde"
+  | "reccon-web"
+  | "reccon-dashboard"
+  | "xcampo"
+  | "sublime"
+  | "cafola"
+  | "motor-de-contenido"
+
+/** Texto traducible de un proyecto. */
+export type ProjectText = {
   title: string
   /** El pitch de una línea. Lo que hace, no cómo se hizo. */
   summary: string
-  /** El detalle: el problema y la decisión técnica que lo resolvió. */
+  /** El detalle: el problema que resuelve y la decisión técnica que lo resolvió. */
   detail: string
-  kind: "mobile" | "web"
-  year: string
-  /** Estado real de la entrada, no decoración. */
-  status: "activo" | "entregado" | "archivado"
-  stack: string[]
-  repo: string
-  demo: string
-  /** Captura real en /public. Vacío = se dibuja un marcador honesto. */
-  image: string
+  /** Para quién o con quién: empresa, equipo o proyecto propio. */
+  context: string
+  /** Los roles que cumplí, en orden de peso. */
+  roles: string[]
+  /** Cómo se usa y se acota la IA en el proyecto. Listar "LLMs" no prueba
+   *  nada; decir qué hace el modelo y qué no se le deja decidir, sí. */
+  ai?: string
+  /** Resultado comprobable. Solo hechos: si no hay número, no se inventa.
+   *  TODO: sumar métricas reales (usuarios, registros, horas ahorradas). */
+  impact?: string
 }
 
-export const projects: Project[] = [
+export type ProjectStatus = "active" | "delivered" | "archived" | "design"
+
+/** Datos de un proyecto que no cambian con el idioma. */
+export type ProjectData = {
+  slug: Slug
+  kind: "mobile" | "web" | "backend" | "research"
+  year: string
+  /** Estado real de la entrada, no decoración. */
+  status: ProjectStatus
+  stack: string[]
+  /** Enlace público o "#". Repos privados de empresa quedan en "#". */
+  repo: string
+  demo: string
+  /** Captura en /public/projects (16:9; las de móvil pueden ser verticales).
+   *  Vacío = la tarjeta reserva el hueco con el ícono del tipo de proyecto. */
+  image: string
+  /** Más capturas después de `image`, en el orden en que se recorren en el
+   *  detalle (el emulador en móvil, el navegador en web). */
+  gallery?: string[]
+  /** Destacado = arriba de todo, en su propia fila. Tres a propósito: un
+   *  reclutador mira 2 o 3 proyectos, y tres llenan la fila sin huecos. */
+  featured: boolean
+}
+
+/** Un proyecto ya en un idioma: datos + texto. */
+export type Project = ProjectData & ProjectText
+
+export const projectData: ProjectData[] = [
   {
-    slug: "appreccon",
-    title: "AppReccon",
-    summary: "Contabilidad de recolección de café que funciona sin señal.",
-    detail:
-      "Las fincas cafeteras trabajan donde no hay cobertura. La app registra pesajes y jornales contra una base Room local y reconcilia por lotes cuando vuelve la conexión, sin perder registros ni duplicarlos.",
-    kind: "mobile",
-    year: "2025",
-    status: "activo",
-    stack: ["Kotlin", "Android", "Room", "Coroutines"],
-    // TODO: apuntar al repositorio y a la demo reales.
-    repo: "#",
-    demo: "#",
-    image: "",
-  },
-  {
-    slug: "reccon-web",
-    title: "Reccon Web",
-    summary: "El panel administrativo sobre los datos que recoge AppReccon.",
-    detail:
-      "Consolida la producción de varias fincas en métricas de rendimiento por lote y recolector, y genera los reportes que antes se armaban a mano en hojas de cálculo.",
+    slug: "acc-terra",
     kind: "web",
-    year: "2025",
-    status: "activo",
-    stack: ["JavaScript", "React", "Tailwind"],
+    year: "2026",
+    status: "active",
+    stack: ["Python", "FastAPI", "OpenCV", "React", "three.js", "Docker"],
     repo: "#",
     demo: "#",
-    image: "",
+    image: "/projects/acc-terra.webp",
+    gallery: ["/projects/acc-terra-3d.webp", "/projects/acc-terra-fincas.webp"],
+    featured: true,
   },
   {
-    slug: "xcampo",
-    title: "XCampo",
-    summary: "Marketplace que conecta al productor rural con el comprador final.",
-    detail:
-      "Elimina la cadena de intermediarios en la venta de producto agrícola. El reto de diseño fue una interfaz usable por vendedores con poca familiaridad con apps y en dispositivos de gama baja.",
-    kind: "mobile",
-    year: "2024",
-    status: "entregado",
-    stack: ["React Native", "Expo"],
+    slug: "crm-acc",
+    kind: "web",
+    year: "2026",
+    status: "active",
+    stack: ["Next.js", "Supabase", "Python", "LLMs", "Apify", "Vercel"],
     repo: "#",
     demo: "#",
     image: "",
+    featured: false,
+  },
+  {
+    slug: "kapy",
+    kind: "backend",
+    year: "2026",
+    status: "active",
+    stack: ["Python", "FastAPI", "LLMs", "WhatsApp Cloud API", "Docker", "Railway"],
+    repo: "#",
+    demo: "#",
+    image: "",
+    featured: true,
+  },
+  {
+    slug: "encuesta-caficultores",
+    kind: "web",
+    year: "2026",
+    status: "active",
+    stack: ["Next.js", "Supabase", "WhatsApp Cloud API", "Vitest"],
+    repo: "#",
+    demo: "https://encuesta-caficultores.vercel.app",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "reccon",
+    kind: "mobile",
+    year: "2023–2026",
+    status: "active",
+    stack: ["Kotlin", "Room", "Hilt", "Firebase"],
+    repo: "https://github.com/JuanD-coder/Reccon-Project",
+    demo: "#",
+    image: "/projects/reccon.webp",
+    featured: true,
   },
   {
     slug: "otobit",
-    title: "Otobit",
-    summary: "Reproductor multimedia local con foco en consumo de recursos.",
-    detail:
-      "Reproducción de biblioteca local sobre Media3, con la capa de UI en Compose separada del servicio de reproducción para que el audio sobreviva a los cambios de configuración y al ciclo de vida de la actividad.",
     kind: "mobile",
-    year: "2024",
-    status: "entregado",
-    stack: ["Kotlin", "Jetpack Compose", "Media3"],
+    year: "2025–2026",
+    status: "active",
+    stack: ["Kotlin", "Jetpack Compose", "Media3", "Room", "Hilt"],
+    repo: "https://github.com/JuanD-coder/Otobit",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "cafe-verde",
+    kind: "web",
+    year: "2026",
+    status: "active",
+    stack: ["Next.js", "GSAP", "Resend", "Vercel"],
+    repo: "#",
+    demo: "https://verde.amazoniancoffeeco.com",
+    image: "/projects/cafe-verde.webp",
+    featured: false,
+  },
+  {
+    slug: "precio-cafe-verde",
+    kind: "web",
+    year: "2026",
+    status: "active",
+    stack: ["Python", "LLMs", "React", "Turso", "GitHub Actions"],
     repo: "#",
     demo: "#",
     image: "",
+    featured: false,
+  },
+  {
+    slug: "reccon-web",
+    kind: "web",
+    year: "2026",
+    status: "active",
+    stack: ["Next.js", "Tailwind CSS"],
+    repo: "https://github.com/JuanD-coder/Reccon-Web",
+    demo: "https://reccon-web.vercel.app",
+    image: "/projects/reccon-web.webp",
+    featured: false,
+  },
+  {
+    slug: "reccon-dashboard",
+    kind: "web",
+    year: "2023–2026",
+    status: "delivered",
+    stack: ["JavaScript", "Firebase", "Tailwind CSS", "pdfmake"],
+    repo: "https://github.com/JuanD-coder/Reccon-Web-Demo",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "xcampo",
+    kind: "mobile",
+    year: "2024–2025",
+    status: "delivered",
+    stack: ["React Native", "Expo", "Spring Boot", "WebSocket"],
+    repo: "https://github.com/JuanD-coder/XCampoApp",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "sublime",
+    kind: "web",
+    year: "2026",
+    status: "delivered",
+    stack: ["React", "Vite", "Chart.js", "jsPDF"],
+    repo: "https://github.com/JuanD-coder/Sublime-Gestion-App",
+    demo: "#",
+    image: "/projects/sublime.webp",
+    featured: false,
+  },
+  {
+    slug: "cafola",
+    kind: "research",
+    year: "2026",
+    status: "design",
+    stack: ["Kotlin Multiplatform", "Compose Multiplatform", "Room", "Supabase"],
+    repo: "#",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "motor-de-contenido",
+    kind: "research",
+    year: "2026",
+    status: "design",
+    stack: ["Markdown", "YAML", "Python"],
+    repo: "#",
+    demo: "#",
+    image: "",
+    featured: false,
   },
 ]
 
@@ -190,9 +291,9 @@ export const projects: Project[] = [
    kimu-underground: no su paleta, sino que presenta a una persona como una
    partida guardada, mezclando los dos idiomas como se rotula un portafolio
    de desarrollador. */
-export const navItems = [
-  { id: "about", label: "readme", desc: "Quién" },
-  { id: "skills", label: "skills", desc: "Con qué" },
-  { id: "projects", label: "projects", desc: "Qué hice" },
-  { id: "contact", label: "contacto", desc: "Dónde" },
-] as const
+export const navIds = ["projects", "skills", "about", "contact"] as const
+
+/** ¿El proyecto usa esta tecnología? Lo entre paréntesis es aclaración:
+ *  la skill "LLMs (OpenRouter)" cuenta los proyectos con "LLMs". */
+export const usesTech = (project: Pick<ProjectData, "stack">, tech: string) =>
+  project.stack.includes(tech.replace(/\s*\(.*\)$/, ""))

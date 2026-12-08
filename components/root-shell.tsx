@@ -1,9 +1,10 @@
-import type React from "react"
-import type { Metadata } from "next"
+import type { ReactNode } from "react"
 import { Pixelify_Sans, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { DistortionGrid } from "@/components/distortion-grid"
-import "./globals.css"
+import { copy, type Locale } from "@/lib/i18n/copy"
+import { LocaleProvider } from "@/lib/i18n"
+import "../app/globals.css"
 
 /* Dos voces, dos trabajos. Pixelify era antes la fuente de TODO, incluido el
    cuerpo de texto a 10px; ahora es solo display. El texto y los datos van en
@@ -22,34 +23,23 @@ const mono = JetBrains_Mono({
   display: "swap",
 })
 
-export const metadata: Metadata = {
-  title: "Juan David — Desarrollador Android & Spring Boot",
-  description:
-    "Desarrollador móvil Android y backend Java con Spring Boot. Aplicaciones nativas en Kotlin y Jetpack Compose, APIs y persistencia del lado del servidor.",
-}
-
-export const viewport = {
-  themeColor: "#0b090f",
-  colorScheme: "dark",
-}
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+/** Documento completo (`<html lang>` incluido) de un idioma. Los dos layouts
+ *  raíz, `/` y `/en`, solo se diferencian en el `locale` que le pasan. */
+export function RootShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang={locale}>
       <body className={`${display.variable} ${mono.variable} font-sans antialiased`}>
-        <a
-          href="#hero"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:bg-line focus:px-4 focus:py-2 focus:font-bold focus:text-black"
-        >
-          Saltar al contenido
-        </a>
+        <LocaleProvider locale={locale}>
+          <a
+            href="#hero"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10000] focus:bg-line focus:px-4 focus:py-2 focus:font-bold focus:text-black"
+          >
+            {copy[locale].skip}
+          </a>
 
-        <DistortionGrid />
-        {children}
+          <DistortionGrid />
+          {children}
+        </LocaleProvider>
 
         {/* Capa CRT, encima de todo y siempre inerte al puntero. */}
         <div className="outer-frame" aria-hidden="true" />
