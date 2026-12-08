@@ -6,6 +6,51 @@ import { SectionHeader } from "./section-header"
 import { useReveal } from "@/hooks/use-reveal"
 import { isPlaceholder, projects, type Project } from "@/lib/content"
 
+const KIND_LABEL: Record<Project["kind"], string> = {
+  mobile: "Móvil",
+  web: "Web",
+  backend: "Backend",
+  research: "Producto",
+}
+
+/** Las categorías en el orden en que las lee un reclutador: primero los
+ *  sistemas en producción, al final lo que sigue en diseño. */
+const GROUPS: { kind: Project["kind"]; title: string; note: string }[] = [
+  { kind: "web", title: "Web", note: "Plataformas, paneles y sitios en producción" },
+  { kind: "mobile", title: "Apps móviles", note: "Android nativo y multiplataforma" },
+  { kind: "backend", title: "Backend e IA", note: "Agentes, APIs e integraciones" },
+  { kind: "research", title: "Producto", note: "En diseño: investigación y especificación" },
+]
+
+/** Tipo · año · estado. Compartido por las dos tarjetas. */
+function Meta({ project }: { project: Project }) {
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold uppercase tracking-[0.15em]">
+      <span className="text-mag">{KIND_LABEL[project.kind]}</span>
+      <span aria-hidden="true" className="text-border">·</span>
+      <span className="text-dim">{project.year}</span>
+      <span aria-hidden="true" className="text-border">·</span>
+      <span className={project.status === "activo" ? "text-cyan" : "text-dim"}>
+        {project.status === "activo" && (
+          <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 bg-cyan align-middle" />
+        )}
+        {project.status}
+      </span>
+    </p>
+  )
+}
+
+/** Para quién y qué hice. Es lo primero que busca un reclutador. */
+function Roles({ project }: { project: Project }) {
+  return (
+    <p className="mt-4 text-sm">
+      <span className="font-bold text-cyan">{project.context}</span>
+      <span aria-hidden="true" className="text-border">{" // "}</span>
+      <span className="text-white">{project.roles.join(" · ")}</span>
+    </p>
+  )
+}
+
 /** Marco del preview. Móvil o ventana según el tipo de proyecto — la forma
  *  del chrome ya dice dónde corre la cosa, sin necesidad de etiquetarlo. */
 function Preview({ project }: { project: Project }) {
@@ -16,7 +61,7 @@ function Preview({ project }: { project: Project }) {
       src={project.image}
       alt={`Captura de ${project.title}`}
       loading="lazy"
-      className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0"
+      className="h-full w-full object-cover object-top grayscale transition-all duration-500 group-hover:grayscale-0"
     />
   ) : (
     // Marcador honesto. Una foto de stock de Unsplash haciéndose pasar por
@@ -80,24 +125,15 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold uppercase tracking-[0.15em]">
-                <span className="text-mag">{project.kind === "mobile" ? "Android" : "Web"}</span>
-                <span aria-hidden="true" className="text-border">·</span>
-                <span className="text-dim">{project.year}</span>
-                <span aria-hidden="true" className="text-border">·</span>
-                <span className={project.status === "activo" ? "text-cyan" : "text-dim"}>
-                  {project.status === "activo" && (
-                    <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 bg-cyan align-middle" />
-                  )}
-                  {project.status}
-                </span>
-              </p>
+              <Meta project={project} />
               <h3 className="mt-1 font-display text-3xl font-bold uppercase leading-none text-white transition-colors group-hover:text-cyan sm:text-4xl">
                 {project.title}
               </h3>
             </div>
             <span className="badge shrink-0">{String(index + 1).padStart(2, "0")}</span>
           </div>
+
+          <Roles project={project} />
 
           <p className="mt-5 border-l-4 border-cyan pl-4 text-lg font-medium leading-snug text-white">
             {project.summary}
@@ -150,8 +186,70 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   )
 }
 
+/** Entrada compacta para el resto del historial: lo mismo, sin preview. */
+function CompactCard({ project, index }: { project: Project; index: number }) {
+  const links = [
+    { href: project.repo, label: "Código", Icon: Github },
+    { href: project.demo, label: "Demo", Icon: Eye },
+  ].filter((l) => !isPlaceholder(l.href))
+
+  return (
+    <article
+      className="panel group flex flex-col p-6"
+      data-reveal
+      // Cascada: la segunda columna entra un instante después de la primera.
+      style={{ "--reveal-delay": `${(index % 2) * 80}ms` } as CSSProperties}
+    >
+      {project.image && (
+        <div className="-mx-6 -mt-6 mb-5 aspect-[16/10] overflow-hidden border-b-2 border-line bg-void">
+          <img
+            src={project.image}
+            alt={`Captura de ${project.title}`}
+            loading="lazy"
+            className="h-full w-full object-cover object-top grayscale transition-all duration-500 group-hover:grayscale-0"
+          />
+        </div>
+      )}
+      <Meta project={project} />
+      <h3 className="mt-1 font-display text-2xl font-bold uppercase leading-none text-white">
+        {project.title}
+      </h3>
+      <Roles project={project} />
+      <p className="mt-3 text-base font-medium leading-snug text-white">{project.summary}</p>
+      <p className="reading mt-2 text-sm text-dim">{project.detail}</p>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {project.stack.map((tech) => (
+          <li key={tech} className="border border-border px-2 py-0.5 text-xs text-dim">
+            {tech}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-auto flex gap-3 pt-5">
+        {links.length ? (
+          links.map(({ href, label, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-hard flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-white"
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+            </a>
+          ))
+        ) : (
+          <span className="text-xs font-bold uppercase tracking-[0.15em] text-dim">Código privado</span>
+        )}
+      </div>
+    </article>
+  )
+}
+
 export function Projects() {
   const ref = useReveal<HTMLElement>()
+  const groups = GROUPS.map((g) => ({ ...g, items: projects.filter((p) => p.kind === g.kind) })).filter(
+    (g) => g.items.length,
+  )
 
   return (
     <section
@@ -165,10 +263,51 @@ export function Projects() {
         note={`${projects.length} entradas`}
       />
 
-      <div className="space-y-12">
-        {projects.map((project, i) => (
-          <ProjectCard key={project.slug} project={project} index={i} />
+      {/* Índice: de un vistazo, qué tipo de trabajo hay y cuánto. */}
+      <nav aria-label="Categorías de proyectos" className="mb-16 flex flex-wrap gap-3">
+        {groups.map((g) => (
+          <a
+            key={g.kind}
+            href={`#projects-${g.kind}`}
+            className="btn-hard flex items-center gap-2 px-4 py-2 text-sm font-bold uppercase tracking-[0.15em] text-white"
+          >
+            {g.title} <span className="text-cyan">{g.items.length}</span>
+          </a>
         ))}
+      </nav>
+
+      <div className="space-y-24">
+        {groups.map((g) => {
+          const featured = g.items.filter((p) => p.featured)
+          const rest = g.items.filter((p) => !p.featured)
+          return (
+            <section key={g.kind} id={`projects-${g.kind}`} aria-labelledby={`projects-${g.kind}-title`} className="scroll-mt-24">
+              <h3
+                id={`projects-${g.kind}-title`}
+                className="mb-8 flex flex-wrap items-baseline gap-x-3 border-b-2 border-border pb-3"
+              >
+                <span className="font-display text-3xl font-bold uppercase text-white">{g.title}</span>
+                <span className="text-sm font-bold uppercase tracking-[0.2em] text-dim">
+                  {g.note} <span className="text-border">{"//"}</span> {g.items.length}
+                </span>
+              </h3>
+
+              <div className="space-y-12">
+                {featured.map((project, i) => (
+                  <ProjectCard key={project.slug} project={project} index={i} />
+                ))}
+              </div>
+
+              {rest.length > 0 && (
+                <div className={`grid gap-6 md:grid-cols-2 ${featured.length ? "mt-12" : ""}`}>
+                  {rest.map((project, i) => (
+                    <CompactCard key={project.slug} project={project} index={i} />
+                  ))}
+                </div>
+              )}
+            </section>
+          )
+        })}
       </div>
     </section>
   )

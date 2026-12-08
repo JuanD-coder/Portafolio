@@ -6,6 +6,11 @@ import { AndroidMascot } from "./android-mascot"
 import { useReveal } from "@/hooks/use-reveal"
 import { skillGroups } from "@/lib/content"
 import { brandIcons } from "@/lib/skill-icons"
+import { Braces, Database, type LucideIcon } from "lucide-react"
+
+/** SQL y REST no son marcas: no hay logo que tomar prestado, así que van con
+ *  un ícono genérico en vez de quedarse con el rombo de relleno. */
+const genericIcons: Record<string, LucideIcon> = { SQL: Database, REST: Braces }
 
 /**
  * Estructura de `develop`: un módulo con la mascota y el stack completo.
@@ -60,7 +65,7 @@ export function Skills() {
 
         <div className="window-body bg-panel p-6 sm:p-8">
           <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-stretch lg:gap-12">
-            <div className="h-56 w-44 shrink-0 sm:h-64 sm:w-56 lg:h-auto lg:w-64">
+            <div className="h-56 w-44 shrink-0 sm:h-64 sm:w-56 lg:h-auto lg:w-80">
               <AndroidMascot />
             </div>
 
@@ -76,6 +81,7 @@ export function Skills() {
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {group.items.map((item) => {
                       const brand = brandIcons[item]
+                      const Generic = genericIcons[item]
                       return (
                         <li
                           key={item}
@@ -100,6 +106,8 @@ export function Skills() {
                             >
                               <path d={brand.path} />
                             </svg>
+                          ) : Generic ? (
+                            <Generic aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan group-hover/chip:text-black" />
                           ) : (
                             <span aria-hidden="true" className="diamond shrink-0 text-dim" data-filled />
                           )}

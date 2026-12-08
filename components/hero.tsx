@@ -75,13 +75,13 @@ export function Hero() {
             <div className="flex-1 border-b-4 border-line p-6">
               <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-cyan">whoami</h2>
               <p className="mt-4 text-base leading-relaxed text-white">
-                Desarrollo aplicaciones Android nativas y las APIs que las sostienen.
+                Desarrollo apps Android, sistemas web y agentes con IA que resuelven problemas reales del café.
                 Desde {profile.location}.
               </p>
               <dl className="mt-6 space-y-2 text-sm">
                 {[
                   ["os", "Arch Linux"],
-                  ["dev", "Kotlin · Java"],
+                  ["dev", "Kotlin · Python · TS"],
                   ["lrn", "React · Python"],
                 ].map(([k, v]) => (
                   <div key={k} className="flex gap-3">

@@ -13,16 +13,14 @@ export const profile = {
   /** El handle en katakana. kimu firma como キム junto a su nick latino; es
    *  su guiño más discreto y el que no cansa a la segunda visita. */
   kana: "フアン",
-  role: "Android & Spring Boot",
+  role: "Ingeniero de software / IA",
   location: "Colombia",
   // TODO: año en que empezaste a programar. De aquí sale el "nivel" de la
   // ficha, que se calcula solo en vez de quedarse desactualizado.
   codingSince: 2021,
-  // TODO: reemplazar por el correo real.
-  email: "tu@email.com",
+  email: "gutirrezvidalj@gmail.com",
   github: "https://github.com/JuanD-coder",
-  // TODO: reemplazar por la URL real de LinkedIn.
-  linkedin: "https://linkedin.com/in/tu-perfil",
+  linkedin: "https://www.linkedin.com/in/Juan-D-Vidal",
   // TODO: subir el CV a /public y apuntar aquí (p. ej. "/cv-juan-david.pdf").
   resume: "",
   /** Retrato de la ficha: foto, avatar o chibi en /public.
@@ -36,9 +34,9 @@ export const isPlaceholder = (value: string) =>
   value === "" || value === "#" || value.includes("tu-perfil") || value.includes("tu@email")
 
 export const bio = [
-  "Construyo aplicaciones Android nativas y las APIs que las alimentan.",
-  "Mi terreno es el ecosistema Android: Kotlin, Jetpack Compose y arquitecturas que sobreviven al crecimiento de la app. Del lado del servidor trabajo con Spring Boot y Java, porque una app móvil sólida rara vez termina en el dispositivo.",
-  "Trabajo desde Colombia, en Arch Linux, con preferencia por MVVM, código tipado y las cosas hechas una sola vez y bien.",
+  "Construyo software que resuelve problemas reales del campo y del negocio del café.",
+  "Empecé en Android nativo (Kotlin, Jetpack Compose) y hoy trabajo como ingeniero de software / IA en Amazonian Coffee Co.: diseño y entrego de punta a punta sistemas web, APIs, agentes con LLMs y pipelines de datos que ya están en producción.",
+  "Trabajo desde Colombia, en Arch Linux, con preferencia por arquitecturas en capas, código tipado y las cosas hechas una sola vez y bien.",
 ] as const
 
 /** Bloque de stats de la ficha. Vocabulario de rol, datos reales: el "nivel"
@@ -46,8 +44,8 @@ export const bio = [
 export const stats = (): ReadonlyArray<[string, string]> => [
   ["nick", profile.kana],
   ["nivel", String(new Date().getFullYear() - profile.codingSince)],
-  ["clase", "Android"],
-  ["subclase", "Backend JVM"],
+  ["clase", "Full-stack"],
+  ["subclase", "Android · IA"],
   ["base", profile.location],
 ]
 
@@ -56,7 +54,9 @@ export const tickerItems = [
   "abierto a proyectos",
   "android nativo",
   "kotlin · jetpack compose",
-  "spring boot · java",
+  "agentes con llms",
+  "python · fastapi",
+  "next.js · supabase",
   "arch linux",
   profile.location,
 ] as const
@@ -67,10 +67,10 @@ export const fetchData: ReadonlyArray<[string, string]> = [
   ["os", "Arch Linux x86_64"],
   ["shell", "zsh"],
   ["editor", "Android Studio / IntelliJ"],
-  ["lang", "Kotlin · Java"],
-  ["runtime", "Android · JVM"],
+  ["lang", "Kotlin · Python · TypeScript"],
+  ["runtime", "Android · Node · Python"],
   ["arch", "MVVM · Clean Architecture"],
-  ["db", "PostgreSQL · Room"],
+  ["db", "PostgreSQL · Supabase · Room"],
   ["locale", "es_CO.UTF-8"],
 ]
 
@@ -85,27 +85,32 @@ export type SkillGroup = {
 export const skillGroups: SkillGroup[] = [
   {
     label: "Lenguajes",
-    items: ["Kotlin", "Java", "SQL", "TypeScript"],
+    items: ["Kotlin", "Python", "TypeScript", "Java", "SQL"],
   },
   {
-    label: "Android",
-    items: ["Jetpack Compose", "Material Design", "Room", "Coroutines", "Retrofit"],
+    label: "Mobile",
+    items: ["Jetpack Compose", "Room", "Hilt", "Media3", "Coroutines", "React Native"],
   },
   {
-    label: "Backend",
-    items: ["Spring Boot", "Spring Security", "Hibernate", "REST", "PostgreSQL", "MySQL", "MongoDB"],
+    label: "Web",
+    items: ["Next.js", "React", "Tailwind CSS", "Vite"],
+  },
+  {
+    label: "Backend e IA",
+    items: ["FastAPI", "Spring Boot", "Supabase", "PostgreSQL", "SQLite", "REST", "LLMs (OpenRouter)"],
   },
   {
     label: "Tooling",
-    items: ["Git", "Docker", "Gradle", "Firebase", "Postman"],
+    items: ["Git", "Docker", "Vercel", "Railway", "Firebase", "Gradle"],
   },
 ]
 
 export const patterns: string[] = [
-  "Arquitectura MVVM",
-  "Clean Architecture y SOLID",
-  "Flujos reactivos y estado unidireccional",
-  "Interfaces nativas optimizadas",
+  "Del problema del negocio al sistema en producción, de punta a punta",
+  "Arquitectura en capas: el dominio no conoce frameworks",
+  "IA con límites: el LLM extrae y clasifica, las reglas viven en código y base de datos",
+  "Offline-first para el campo: el teléfono es la fuente de verdad",
+  "MVVM, Clean Architecture y SOLID en Android",
 ]
 
 export type Project = {
@@ -113,76 +118,262 @@ export type Project = {
   title: string
   /** El pitch de una línea. Lo que hace, no cómo se hizo. */
   summary: string
-  /** El detalle: el problema y la decisión técnica que lo resolvió. */
+  /** El detalle: el problema que resuelve y la decisión técnica que lo resolvió. */
   detail: string
-  kind: "mobile" | "web"
+  /** Para quién o con quién: empresa, equipo o proyecto propio. */
+  context: string
+  /** Los roles que cumplí, en orden de peso. */
+  roles: string[]
+  kind: "mobile" | "web" | "backend" | "research"
   year: string
   /** Estado real de la entrada, no decoración. */
-  status: "activo" | "entregado" | "archivado"
+  status: "activo" | "entregado" | "archivado" | "en diseño"
   stack: string[]
+  /** Enlace público o "#". Repos privados de empresa quedan en "#". */
   repo: string
   demo: string
   /** Captura real en /public. Vacío = se dibuja un marcador honesto. */
   image: string
+  /** Destacado = tarjeta grande. El resto va en la grilla compacta. */
+  featured: boolean
 }
+
+const ACC = "Amazonian Coffee Co."
 
 export const projects: Project[] = [
   {
-    slug: "appreccon",
-    title: "AppReccon",
-    summary: "Contabilidad de recolección de café que funciona sin señal.",
+    slug: "acc-terra",
+    title: "ACC Terra",
+    summary: "Verifica con dron lo que una finca cafetera declara que tiene.",
     detail:
-      "Las fincas cafeteras trabajan donde no hay cobertura. La app registra pesajes y jornales contra una base Room local y reconcilia por lotes cuando vuelve la conexión, sin perder registros ni duplicarlos.",
-    kind: "mobile",
-    year: "2025",
-    status: "activo",
-    stack: ["Kotlin", "Android", "Room", "Coroutines"],
-    // TODO: apuntar al repositorio y a la demo reales.
-    repo: "#",
-    demo: "#",
-    image: "",
-  },
-  {
-    slug: "reccon-web",
-    title: "Reccon Web",
-    summary: "El panel administrativo sobre los datos que recoge AppReccon.",
-    detail:
-      "Consolida la producción de varias fincas en métricas de rendimiento por lote y recolector, y genera los reportes que antes se armaban a mano en hojas de cálculo.",
+      "Antes de vender la historia de impacto de un lote hay que comprobarla. A partir de video 4K y telemetría de dron reconstruye el terreno y mide área real, pendiente, curvas de nivel, conteo de plantas y huecos contra la ficha declarada. Cada paso del pipeline es idempotente: si la entrada no cambió, no se recalcula.",
+    context: ACC,
+    roles: ["Arquitecto", "Backend", "Frontend", "DevOps", "Visión por computador"],
     kind: "web",
-    year: "2025",
+    year: "2026",
     status: "activo",
-    stack: ["JavaScript", "React", "Tailwind"],
+    stack: ["Python", "FastAPI", "OpenCV", "React", "three.js", "Docker"],
     repo: "#",
     demo: "#",
     image: "",
+    featured: true,
   },
   {
-    slug: "xcampo",
-    title: "XCampo",
-    summary: "Marketplace que conecta al productor rural con el comprador final.",
+    slug: "crm-acc",
+    title: "CRM de prospección B2B",
+    summary: "Encuentra, califica y contacta cafeterías y compradores de café.",
     detail:
-      "Elimina la cadena de intermediarios en la venta de producto agrícola. El reto de diseño fue una interfaz usable por vendedores con poca familiaridad con apps y en dispositivos de gama baja.",
-    kind: "mobile",
-    year: "2024",
-    status: "entregado",
-    stack: ["React Native", "Expo"],
+      "Reemplaza la búsqueda manual de clientes: scraping de prospectos, clasificación con LLM, rondas de contacto por correo, Instagram, voz y WhatsApp, y un CRM con mapa y métricas. Las decisiones irreversibles (a quién se puede contactar) viven en funciones de la base de datos, no repetidas en tres lenguajes.",
+    context: ACC,
+    roles: ["Full-stack", "Integración de IA", "Automatización", "Despliegue"],
+    kind: "web",
+    year: "2026",
+    status: "activo",
+    stack: ["Next.js", "Supabase", "Python", "LLMs", "Apify", "Vercel"],
     repo: "#",
     demo: "#",
     image: "",
+    featured: true,
+  },
+  {
+    slug: "kapy",
+    title: "Kapy · agente de WhatsApp",
+    summary: "Asistente de marca que atiende por WhatsApp y separa consumidor de cliente B2B.",
+    detail:
+      "Responde dudas sobre el café y la empresa y deriva cada conversación a la tienda o al formulario de mayoristas, sin inventar precios ni certificaciones. El 90 % de los cambios de negocio se hacen editando prompts, no código; firma HMAC, deduplicación y cola con reintentos para que un límite de la API nunca llegue al cliente.",
+    context: ACC,
+    roles: ["Ingeniería de prompts", "Backend", "Despliegue"],
+    kind: "backend",
+    year: "2026",
+    status: "activo",
+    stack: ["Python", "FastAPI", "LLMs", "WhatsApp Cloud API", "Docker", "Railway"],
+    repo: "#",
+    demo: "#",
+    image: "",
+    featured: true,
+  },
+  {
+    slug: "encuesta-caficultores",
+    title: "Registro de caficultores",
+    summary: "QR → bot de WhatsApp → encuesta de campo → código de rifa.",
+    detail:
+      "Recluta caficultores del Huila con identidad verificada y control de fraude: sin QR escaneado no hay encuesta, y un folio de 4 caracteres reemplaza al teléfono mal digitado. Máquina de estados construida alrededor de la ventana de 24 h de WhatsApp y un registro de encuestas para sumar nuevas sin tocar el núcleo.",
+    context: ACC,
+    roles: ["Full-stack", "Modelado de dominio", "Integración WhatsApp"],
+    kind: "web",
+    year: "2026",
+    status: "activo",
+    stack: ["Next.js", "Supabase", "WhatsApp Cloud API", "Vitest"],
+    repo: "#",
+    demo: "https://encuesta-caficultores.vercel.app",
+    image: "",
+    featured: true,
+  },
+  {
+    slug: "reccon",
+    title: "Reccon",
+    summary: "Contabilidad de la recolección de café que funciona sin señal.",
+    detail:
+      "En la finca se anotaba en cuaderno cuántos kilos trajo cada recolector y cuánto se le debe. Reccon registra kilos, jornales y pagos automáticos contra una base local, funciona sin internet y genera reportes en PDF y Excel. Proyecto en equipo, publicado en Play Store.",
+    context: "Equipo de 2",
+    roles: ["Desarrollador móvil principal", "Arquitectura Android"],
+    kind: "mobile",
+    year: "2023–2026",
+    status: "activo",
+    stack: ["Kotlin", "Room", "Hilt", "Firebase"],
+    repo: "https://github.com/JuanD-coder/Reccon-Project",
+    demo: "#",
+    image: "/projects/reccon.webp",
+    featured: true,
   },
   {
     slug: "otobit",
     title: "Otobit",
-    summary: "Reproductor multimedia local con foco en consumo de recursos.",
+    summary: "Reproductor de música para Android con letras japonesas sincronizadas.",
     detail:
-      "Reproducción de biblioteca local sobre Media3, con la capa de UI en Compose separada del servicio de reproducción para que el audio sobreviva a los cambios de configuración y al ciclo de vida de la actividad.",
+      "Reproduce la biblioteca local y muestra la letra sincronizada en romaji, hiragana o katakana. La UI en Compose está separada del servicio de reproducción de Media3, así el audio sobrevive a los cambios de configuración y al ciclo de vida de la actividad.",
+    context: "Proyecto propio",
+    roles: ["Autor único", "Android"],
     kind: "mobile",
-    year: "2024",
-    status: "entregado",
-    stack: ["Kotlin", "Jetpack Compose", "Media3"],
+    year: "2025–2026",
+    status: "activo",
+    stack: ["Kotlin", "Jetpack Compose", "Media3", "Room", "Hilt"],
+    repo: "https://github.com/JuanD-coder/Otobit",
+    demo: "#",
+    image: "",
+    featured: true,
+  },
+  {
+    slug: "cafe-verde",
+    title: "Landing café verde",
+    summary: "Sitio B2B bilingüe para compradores de café verde.",
+    detail:
+      "Vende abastecimiento, no producto: catálogo, lotes y perfiles de productores en español e inglés. El tipado obliga a que ambos idiomas estén completos o el build falla; carga diferida de animaciones para cuidar el LCP.",
+    context: ACC,
+    roles: ["Full-stack", "Implementación de diseño", "SEO"],
+    kind: "web",
+    year: "2026",
+    status: "activo",
+    stack: ["Next.js", "GSAP", "Resend", "Vercel"],
+    repo: "#",
+    demo: "https://verde.amazoniancoffeeco.com",
+    image: "/projects/cafe-verde.webp",
+    featured: false,
+  },
+  {
+    slug: "precio-cafe-verde",
+    title: "Referencia de precio de café verde",
+    summary: "¿A cuánto se vende hoy un saco de café verde en Colombia, EE. UU. y Europa?",
+    detail:
+      "Recorre tiendas, extrae precio, tamaño y calidad con un LLM y lo muestra en un tablero. Cada unidad pagada se guarda al instante, así una búsqueda que se cae se retoma sin pagar dos veces.",
+    context: ACC,
+    roles: ["Pipeline de datos", "Extracción con IA", "Frontend", "Despliegue"],
+    kind: "web",
+    year: "2026",
+    status: "activo",
+    stack: ["Python", "LLMs", "React", "Turso", "GitHub Actions"],
     repo: "#",
     demo: "#",
     image: "",
+    featured: false,
+  },
+  {
+    slug: "reccon-web",
+    title: "Reccon · sitio web",
+    summary: "Landing de la app Reccon: qué hace y cómo empezar.",
+    detail: "Sitio de una página que presenta la app a caficultores: funciones, pasos y testimonios.",
+    context: "Proyecto propio",
+    roles: ["Frontend", "Diseño"],
+    kind: "web",
+    year: "2026",
+    status: "activo",
+    stack: ["Next.js", "Tailwind CSS"],
+    repo: "https://github.com/JuanD-coder/Reccon-Web",
+    demo: "https://reccon-web.vercel.app",
+    image: "/projects/reccon-web.webp",
+    featured: false,
+  },
+  {
+    slug: "reccon-dashboard",
+    title: "Reccon · panel web",
+    summary: "Panel para consultar en el navegador lo que registra la app.",
+    detail: "Inicio de sesión, recolecciones, calendario e informes en PDF sobre los datos de la app en Firebase.",
+    context: "Equipo de 2",
+    roles: ["Frontend", "Reportes"],
+    kind: "web",
+    year: "2023–2026",
+    status: "entregado",
+    stack: ["JavaScript", "Firebase", "Tailwind CSS", "pdfmake"],
+    repo: "https://github.com/JuanD-coder/Reccon-Web-Demo",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "xcampo",
+    title: "X+Campo",
+    summary: "Mercado campesino móvil: del productor al comprador, sin intermediarios.",
+    detail: "App móvil y API con chat en tiempo real, pensada para vendedores con poca familiaridad con apps.",
+    context: "Equipo de 2",
+    roles: ["Móvil", "Backend"],
+    kind: "mobile",
+    year: "2024–2025",
+    status: "entregado",
+    stack: ["React Native", "Expo", "Spring Boot", "WebSocket"],
+    repo: "https://github.com/JuanD-coder/XCampoApp",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "sublime",
+    title: "Sublime Gestión",
+    summary: "Inventario, facturación y caja para un negocio pequeño.",
+    detail: "SPA con gráficos de ventas y exportación a PDF y Excel.",
+    context: "Proyecto propio",
+    roles: ["Autor único", "Frontend"],
+    kind: "web",
+    year: "2026",
+    status: "entregado",
+    stack: ["React", "Vite", "Chart.js", "jsPDF"],
+    repo: "https://github.com/JuanD-coder/Sublime-Gestion-App",
+    demo: "#",
+    image: "/projects/sublime.webp",
+    featured: false,
+  },
+  {
+    slug: "cafola",
+    title: "Cafola",
+    summary: "App gratuita y offline para caficultores del Huila: nómina, lotes, plata y reportes.",
+    detail:
+      "Investigación de mercado, matriz de competidores, modelo de datos y especificación v1. Pensada para gama baja (2 GB de RAM) y para usuarios con poca alfabetización digital; nada se borra, cada corrección guarda el antes y el después.",
+    context: "Producto propio",
+    roles: ["Investigación de producto", "Arquitectura", "UX"],
+    kind: "research",
+    year: "2026",
+    status: "en diseño",
+    stack: ["Kotlin Multiplatform", "Compose Multiplatform", "Room", "Supabase"],
+    repo: "#",
+    demo: "#",
+    image: "",
+    featured: false,
+  },
+  {
+    slug: "motor-de-contenido",
+    title: "Motor de contenido",
+    summary: "Método de copywriting convertido en 23 pasos ejecutables.",
+    detail:
+      "Sistema de documentos y scripts que lleva de la investigación del mercado a ángulos, titulares y piezas. Cada dato guarda su estado (verificado, supuesto o desconocido) y su evidencia, así las compuertas son consultas y no opiniones.",
+    context: ACC,
+    roles: ["Diseño del sistema", "Automatización"],
+    kind: "research",
+    year: "2026",
+    status: "en diseño",
+    stack: ["Markdown", "YAML", "Python"],
+    repo: "#",
+    demo: "#",
+    image: "",
+    featured: false,
   },
 ]
 
