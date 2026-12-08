@@ -38,7 +38,9 @@ export function Contact() {
       Icon: FileText,
       fill: "var(--line)",
     },
-  ]
+    // Un enlace que dice "Pendiente" se lee como sitio sin terminar: lo que
+    // no existe todavía no se muestra.
+  ].filter(({ href }) => !isPlaceholder(href))
 
   return (
     <section
@@ -54,7 +56,7 @@ export function Contact() {
             ¿Empezamos algo?
           </h3>
           <p className="reading mt-5 max-w-md text-base text-dim">
-            Estoy disponible para trabajo de desarrollo Android y backend con Spring Boot.
+            {profile.availability}: desarrollo web, Android y sistemas con IA.
             Escríbeme y te respondo con lo que necesito saber para darte una estimación.
           </p>
 

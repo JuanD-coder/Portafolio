@@ -23,10 +23,18 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/Juan-D-Vidal",
   // TODO: subir el CV a /public y apuntar aquí (p. ej. "/cv-juan-david.pdf").
   resume: "",
-  /** Retrato de la ficha: foto, avatar o chibi en /public.
-   *  Vacío = se dibuja un marco vacío en su lugar, no una imagen prestada. */
-  portrait: "",
+  /** Retrato de la ficha. Por ahora el avatar público de GitHub: un marco
+   *  que dice "pendiente" se lee como sitio sin terminar. Cambiar por una
+   *  foto en /public cuando exista. */
+  portrait: "https://github.com/JuanD-coder.png?size=320",
+  /** Qué busca, dicho en una línea. Un "disponible" a secas obliga al
+   *  reclutador a adivinar si es empleo, freelance o remoto.
+   *  SUPUESTO: ajustar a lo que de verdad buscas. */
+  availability: "Empleo o freelance · remoto",
 } as const
+
+/** Años programando. Se calcula: un número escrito a mano envejece solo. */
+export const yearsCoding = () => new Date().getFullYear() - profile.codingSince
 
 /** ¿Hay algún marcador sin resolver? Las secciones lo usan para no presumir
  *  enlaces muertos como si funcionaran. */
@@ -43,7 +51,8 @@ export const bio = [
  *  son los años programando y se calcula, no se escribe a mano. */
 export const stats = (): ReadonlyArray<[string, string]> => [
   ["nick", profile.kana],
-  ["nivel", String(new Date().getFullYear() - profile.codingSince)],
+  // "nivel 5" es un guiño; "5 años" es lo que busca un reclutador.
+  ["exp", `${yearsCoding()} años`],
   ["clase", "Full-stack"],
   ["subclase", "Android · IA"],
   ["base", profile.location],
@@ -134,8 +143,16 @@ export type Project = {
   demo: string
   /** Captura real en /public. Vacío = se dibuja un marcador honesto. */
   image: string
-  /** Destacado = tarjeta grande. El resto va en la grilla compacta. */
+  /** Destacado = tarjeta grande arriba de todo. Pocos a propósito: un
+   *  reclutador mira 2 o 3 proyectos, así que van los más fuertes y los que
+   *  se pueden verificar. El resto va en la grilla compacta por categoría. */
   featured: boolean
+  /** Cómo se usa y se acota la IA en el proyecto. Listar "LLMs" no prueba
+   *  nada; decir qué hace el modelo y qué no se le deja decidir, sí. */
+  ai?: string
+  /** Resultado comprobable. Solo hechos: si no hay número, no se inventa.
+   *  TODO: sumar métricas reales (usuarios, registros, horas ahorradas). */
+  impact?: string
 }
 
 const ACC = "Amazonian Coffee Co."
@@ -173,7 +190,8 @@ export const projects: Project[] = [
     repo: "#",
     demo: "#",
     image: "",
-    featured: true,
+    ai: "El LLM clasifica prospectos; a quién se puede contactar lo deciden funciones de la base de datos, no el modelo.",
+    featured: false,
   },
   {
     slug: "kapy",
@@ -190,6 +208,7 @@ export const projects: Project[] = [
     repo: "#",
     demo: "#",
     image: "",
+    ai: "El modelo responde y deriva, pero no inventa precios ni certificaciones: el 90 % de los cambios de negocio se hacen en prompts, no en código.",
     featured: true,
   },
   {
@@ -224,6 +243,7 @@ export const projects: Project[] = [
     repo: "https://github.com/JuanD-coder/Reccon-Project",
     demo: "#",
     image: "/projects/reccon.webp",
+    impact: "Publicada en Play Store.",
     featured: true,
   },
   {
@@ -241,7 +261,7 @@ export const projects: Project[] = [
     repo: "https://github.com/JuanD-coder/Otobit",
     demo: "#",
     image: "",
-    featured: true,
+    featured: false,
   },
   {
     slug: "cafe-verde",
@@ -275,6 +295,7 @@ export const projects: Project[] = [
     repo: "#",
     demo: "#",
     image: "",
+    ai: "El LLM extrae precio, tamaño y calidad de cada tienda; cada unidad pagada se guarda al instante para no pagar dos veces.",
     featured: false,
   },
   {

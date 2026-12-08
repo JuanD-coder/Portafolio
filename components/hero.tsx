@@ -1,7 +1,7 @@
 "use client"
 
-import { Github, Linkedin, Mail, Terminal } from "lucide-react"
-import { profile, isPlaceholder } from "@/lib/content"
+import { ArrowDown, FileText, Github, Linkedin, Mail, Terminal } from "lucide-react"
+import { profile, isPlaceholder, yearsCoding } from "@/lib/content"
 
 const ASCII = `⢸⣇⢹⣿⣿⣿⣿⣿⣿⣿⢿⡟⣿⣻⢿⣿⡷⢉⣾⣿⣮⡙⣿⣿⣿⡿⣿⣷⡈
 ⠸⣿⡆⢻⣿⣿⡿⣏⢻⣟⡾⣽⣳⣯⣿⣥⠰⣇⣿⣿⣿⠟⣬⢳⣿⣷⢹⣿⣧
@@ -42,7 +42,7 @@ export function Hero() {
               <span>boot: {profile.handle}</span>
             </div>
             <span className="hidden border-2 border-line bg-line px-3 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-black shadow-[3px_3px_0_var(--mag)] sm:inline-block">
-              disponible
+              {profile.availability}
             </span>
           </div>
 
@@ -82,7 +82,9 @@ export function Hero() {
                 {[
                   ["os", "Arch Linux"],
                   ["dev", "Kotlin · Python · TS"],
-                  ["lrn", "React · Python"],
+                  // Antes decía "lrn: React · Python", que contradecía los
+                  // sistemas en producción hechos justo con eso.
+                  ["exp", `${yearsCoding()} años · web, móvil e IA`],
                 ].map(([k, v]) => (
                   <div key={k} className="flex gap-3">
                     <dt className="flex w-16 shrink-0 items-center gap-2 font-bold uppercase text-mag">
@@ -93,6 +95,27 @@ export function Hero() {
                   </div>
                 ))}
               </dl>
+
+              {/* Las dos acciones que busca un reclutador en los primeros
+                  segundos: ver el trabajo y llevarse el CV. */}
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="#projects"
+                  data-accent="cyan"
+                  className="btn-hard flex items-center gap-2 px-4 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-white"
+                >
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" /> Ver proyectos
+                </a>
+                {!isPlaceholder(profile.resume) && (
+                  <a
+                    href={profile.resume}
+                    download
+                    className="btn-hard flex items-center gap-2 px-4 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-white"
+                  >
+                    <FileText className="h-4 w-4" aria-hidden="true" /> Descargar CV
+                  </a>
+                )}
+              </div>
             </div>
 
             <ul className="grid grid-cols-3">
@@ -115,7 +138,7 @@ export function Hero() {
         </div>
 
         <p className="mt-4 flex items-center justify-between bg-line px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-black">
-          <span>{profile.location} · abierto a proyectos</span>
+          <span>{profile.location} · {profile.availability}</span>
           <span aria-hidden="true" className="flex items-center gap-2 text-black">
             <span className="diamond" data-filled />
             <span className="diamond" data-filled />

@@ -21,24 +21,11 @@ const genericIcons: Record<string, LucideIcon> = { SQL: Database, REST: Braces }
  * módulo lleva barra de título, como el resto de piezas del sistema.
  */
 
-function Slots({ used, total }: { used: number; total: number }) {
-  return (
-    <span className="flex shrink-0 items-center gap-1" aria-label={`${used} de ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="diamond"
-          {...(i < used ? { "data-filled": "" } : {})}
-        />
-      ))}
-    </span>
-  )
-}
+/* Sin rombos de "nivel" por grupo: contaban ítems, pero un reclutador los
+   lee como porcentaje de dominio, el mismo problema de las barras de skills. */
 
 export function Skills() {
   const ref = useReveal<HTMLElement>()
-  const most = Math.max(...skillGroups.map((g) => g.items.length))
 
   return (
     <section
@@ -76,7 +63,6 @@ export function Skills() {
                     <span className="font-display text-xl font-bold uppercase text-white">
                       {group.label}
                     </span>
-                    <Slots used={group.items.length} total={most} />
                   </h3>
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {group.items.map((item) => {

@@ -22,10 +22,17 @@ const mono = JetBrains_Mono({
   display: "swap",
 })
 
+/* Esto es lo que se ve en Google y en la vista previa al pegar el enlace en
+   LinkedIn: tiene que decir lo mismo que el hero, no el perfil de hace dos años. */
+const title = "Juan David — Ingeniero de software / IA"
+const description =
+  "Sistemas web, apps Android y agentes con LLMs en producción. Next.js, Python, FastAPI, Kotlin y Supabase. Desde Colombia."
+
 export const metadata: Metadata = {
-  title: "Juan David — Desarrollador Android & Spring Boot",
-  description:
-    "Desarrollador móvil Android y backend Java con Spring Boot. Aplicaciones nativas en Kotlin y Jetpack Compose, APIs y persistencia del lado del servidor.",
+  title,
+  description,
+  openGraph: { title, description, type: "website", locale: "es_CO" },
+  twitter: { card: "summary_large_image", title, description },
 }
 
 export const viewport = {

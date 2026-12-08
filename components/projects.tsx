@@ -51,6 +51,27 @@ function Roles({ project }: { project: Project }) {
   )
 }
 
+/** Lo que un reclutador no puede deducir del stack: qué se le deja hacer a
+ *  la IA y qué resultado hay. Solo se pinta si el dato existe. */
+function Evidence({ project, compact = false }: { project: Project; compact?: boolean }) {
+  const rows = [
+    ["IA", project.ai],
+    ["Resultado", project.impact],
+  ].filter((r): r is [string, string] => Boolean(r[1]))
+  if (!rows.length) return null
+
+  return (
+    <dl className={`${compact ? "mt-3 text-sm" : "mt-4 text-base"} space-y-1.5`}>
+      {rows.map(([k, v]) => (
+        <div key={k} className="flex gap-2">
+          <dt className="shrink-0 font-bold uppercase text-mag">{k}:</dt>
+          <dd className="text-white">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 /** Marco del preview. Móvil o ventana según el tipo de proyecto — la forma
  *  del chrome ya dice dónde corre la cosa, sin necesidad de etiquetarlo. */
 function Preview({ project }: { project: Project }) {
@@ -139,6 +160,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {project.summary}
           </p>
           <p className="reading mt-4 text-base text-dim">{project.detail}</p>
+          <Evidence project={project} />
 
           <ul className="mt-6 flex flex-wrap gap-2">
             {project.stack.map((tech) => (
@@ -217,6 +239,7 @@ function CompactCard({ project, index }: { project: Project; index: number }) {
       <Roles project={project} />
       <p className="mt-3 text-base font-medium leading-snug text-white">{project.summary}</p>
       <p className="reading mt-2 text-sm text-dim">{project.detail}</p>
+      <Evidence project={project} compact />
       <ul className="mt-4 flex flex-wrap gap-2">
         {project.stack.map((tech) => (
           <li key={tech} className="border border-border px-2 py-0.5 text-xs text-dim">
@@ -247,9 +270,14 @@ function CompactCard({ project, index }: { project: Project; index: number }) {
 
 export function Projects() {
   const ref = useReveal<HTMLElement>()
-  const groups = GROUPS.map((g) => ({ ...g, items: projects.filter((p) => p.kind === g.kind) })).filter(
-    (g) => g.items.length,
-  )
+  const featured = projects.filter((p) => p.featured)
+  // Las categorías agrupan lo que no está destacado: arriba lo que hay que
+  // ver sí o sí, abajo el resto del historial clasificado.
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    items: projects.filter((p) => p.kind === g.kind && !p.featured),
+  })).filter((g) => g.items.length)
+  const restCount = groups.reduce((n, g) => n + g.items.length, 0)
 
   return (
     <section
@@ -263,8 +291,24 @@ export function Projects() {
         note={`${projects.length} entradas`}
       />
 
+      <h3 className="mb-8 flex flex-wrap items-baseline gap-x-3 border-b-2 border-border pb-3">
+        <span className="font-display text-3xl font-bold uppercase text-white">Destacados</span>
+        <span className="text-sm font-bold uppercase tracking-[0.2em] text-dim">
+          Si solo ves {featured.length}, que sean estos
+        </span>
+      </h3>
+      <div className="space-y-12">
+        {featured.map((project, i) => (
+          <ProjectCard key={project.slug} project={project} index={i} />
+        ))}
+      </div>
+
+      <h3 className="mt-24 mb-6 text-sm font-bold uppercase tracking-[0.25em] text-dim">
+        Más trabajo <span className="text-border">{"//"}</span> {restCount} entradas por categoría
+      </h3>
+
       {/* Índice: de un vistazo, qué tipo de trabajo hay y cuánto. */}
-      <nav aria-label="Categorías de proyectos" className="mb-16 flex flex-wrap gap-3">
+      <nav aria-label="Categorías de proyectos" className="mb-12 flex flex-wrap gap-3">
         {groups.map((g) => (
           <a
             key={g.kind}
@@ -276,38 +320,28 @@ export function Projects() {
         ))}
       </nav>
 
-      <div className="space-y-24">
-        {groups.map((g) => {
-          const featured = g.items.filter((p) => p.featured)
-          const rest = g.items.filter((p) => !p.featured)
-          return (
-            <section key={g.kind} id={`projects-${g.kind}`} aria-labelledby={`projects-${g.kind}-title`} className="scroll-mt-24">
-              <h3
-                id={`projects-${g.kind}-title`}
-                className="mb-8 flex flex-wrap items-baseline gap-x-3 border-b-2 border-border pb-3"
-              >
-                <span className="font-display text-3xl font-bold uppercase text-white">{g.title}</span>
-                <span className="text-sm font-bold uppercase tracking-[0.2em] text-dim">
-                  {g.note} <span className="text-border">{"//"}</span> {g.items.length}
-                </span>
-              </h3>
-
-              <div className="space-y-12">
-                {featured.map((project, i) => (
-                  <ProjectCard key={project.slug} project={project} index={i} />
-                ))}
-              </div>
-
-              {rest.length > 0 && (
-                <div className={`grid gap-6 md:grid-cols-2 ${featured.length ? "mt-12" : ""}`}>
-                  {rest.map((project, i) => (
-                    <CompactCard key={project.slug} project={project} index={i} />
-                  ))}
-                </div>
-              )}
-            </section>
-          )
-        })}
+      <div className="space-y-16">
+        {groups.map((g) => (
+          <section
+            key={g.kind}
+            id={`projects-${g.kind}`}
+            aria-labelledby={`projects-${g.kind}-title`}
+            className="scroll-mt-24"
+          >
+            <h4
+              id={`projects-${g.kind}-title`}
+              className="mb-6 flex flex-wrap items-baseline gap-x-3 border-b-2 border-border pb-3"
+            >
+              <span className="font-display text-2xl font-bold uppercase text-white">{g.title}</span>
+              <span className="text-sm font-bold uppercase tracking-[0.2em] text-dim">{g.note}</span>
+            </h4>
+            <div className="grid gap-6 md:grid-cols-2">
+              {g.items.map((project, i) => (
+                <CompactCard key={project.slug} project={project} index={i} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </section>
   )
