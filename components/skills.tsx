@@ -6,7 +6,8 @@ import { AndroidMascot } from "./android-mascot"
 import { TechIcon, techColor } from "./tech-icon"
 import { showProjectsWith } from "./projects"
 import { useReveal } from "@/hooks/use-reveal"
-import { projects, skillGroups, usesTech } from "@/lib/content"
+import { usesTech } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
 
 /**
  * Un módulo con la mascota y el stack completo, agrupado por función.
@@ -24,6 +25,7 @@ import { projects, skillGroups, usesTech } from "@/lib/content"
  * proyecto son una etiqueta quieta, sin hover que prometa un clic.
  */
 export function Skills() {
+  const { t, projects, skillGroups } = useLocale()
   const ref = useReveal<HTMLElement>()
 
   return (
@@ -32,11 +34,11 @@ export function Skills() {
       ref={ref}
       className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <SectionHeader command="ls ~/skills" title="Skills" note="Con qué trabajo" accent="cyan" />
+      <SectionHeader command="ls ~/skills" title={t.skills.title} note={t.skills.note} accent="cyan" />
 
       <div className="window" data-reveal>
         <div className="window-bar">
-          <span>core_stack · el número = proyectos, clic para verlos</span>
+          <span>{t.skills.bar}</span>
         </div>
 
         <div className="window-body flex flex-col items-center gap-6 bg-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:gap-8">
@@ -70,7 +72,7 @@ export function Skills() {
                         <button
                           type="button"
                           onClick={() => showProjectsWith(item)}
-                          aria-label={`${item}: ver ${count} ${count === 1 ? "proyecto" : "proyectos"}`}
+                          aria-label={t.skills.chip(item, count)}
                           // El relleno sube en el color de la marca: el color
                           // es la respuesta al puntero, no decorado fijo.
                           className={`fill-up group/chip ${chip} hover:text-black`}

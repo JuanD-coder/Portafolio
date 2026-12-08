@@ -22,13 +22,15 @@ import {
 import { SectionHeader } from "./section-header"
 import { TechIcon } from "./tech-icon"
 import { useReveal } from "@/hooks/use-reveal"
-import { isPlaceholder, projects, usesTech, type Project } from "@/lib/content"
+import { isPlaceholder, usesTech, type Project } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
+import type { Copy } from "@/lib/i18n/es"
 
-const KIND: Record<Project["kind"], { label: string; Icon: LucideIcon }> = {
-  web: { label: "Web", Icon: Monitor },
-  mobile: { label: "Móvil", Icon: Smartphone },
-  backend: { label: "Backend", Icon: Server },
-  research: { label: "Producto", Icon: Lightbulb },
+const KIND: Record<Project["kind"], { Icon: LucideIcon }> = {
+  web: { Icon: Monitor },
+  mobile: { Icon: Smartphone },
+  backend: { Icon: Server },
+  research: { Icon: Lightbulb },
 }
 
 /** Pestañas de filtro, en el orden en que las lee un reclutador: lo mejor
@@ -36,18 +38,11 @@ const KIND: Record<Project["kind"], { label: string; Icon: LucideIcon }> = {
  *  antes eran secciones apiladas con un título cada una y mucho aire entre
  *  medio. */
 type Tab = "featured" | Project["kind"] | "all"
-const TABS: { id: Tab; label: string; note: string }[] = [
-  { id: "featured", label: "Destacados", note: "Si solo ves tres, que sean estos" },
-  { id: "web", label: "Web", note: "Plataformas, paneles y sitios" },
-  { id: "mobile", label: "Móvil", note: "Android nativo y multiplataforma" },
-  { id: "backend", label: "Backend e IA", note: "Agentes, APIs e integraciones" },
-  { id: "research", label: "Producto", note: "En diseño: investigación y especificación" },
-  { id: "all", label: "Todos", note: "El historial completo" },
-]
+const TABS: Tab[] = ["featured", "web", "mobile", "backend", "research", "all"]
 
 // Destacados primero también dentro de cada filtro.
-const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)]
-const byTab = (tab: Tab) =>
+const order = (projects: Project[]) => [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)]
+const byTab = (ordered: Project[], tab: Tab) =>
   tab === "featured" ? ordered.filter((p) => p.featured) : tab === "all" ? ordered : ordered.filter((p) => p.kind === tab)
 
 /** Evento con el que Skills pide ver los proyectos de una tecnología. */
@@ -61,17 +56,18 @@ export function showProjectsWith(tech: string) {
 
 /** Tipo · año · estado. */
 function Meta({ project }: { project: Project }) {
+  const { t } = useLocale()
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold uppercase tracking-[0.15em]">
-      <span className="text-mag">{KIND[project.kind].label}</span>
+      <span className="text-mag">{t.projects.kinds[project.kind]}</span>
       <span aria-hidden="true" className="text-border">·</span>
       <span className="text-dim">{project.year}</span>
       <span aria-hidden="true" className="text-border">·</span>
-      <span className={project.status === "activo" ? "text-cyan" : "text-dim"}>
-        {project.status === "activo" && (
+      <span className={project.status === "active" ? "text-cyan" : "text-dim"}>
+        {project.status === "active" && (
           <span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 bg-cyan align-middle" />
         )}
-        {project.status}
+        {t.projects.status[project.status]}
       </span>
     </p>
   )
@@ -123,8 +119,9 @@ function Cover({ project }: { project: Project }) {
 /** Chips con logo: se reconocen de un vistazo y es donde el reclutador
  *  busca sus palabras clave. */
 function Stack({ items }: { items: string[] }) {
+  const { t } = useLocale()
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Stack">
+    <ul className="flex flex-wrap gap-1.5" aria-label={t.projects.stack}>
       {items.map((tech) => (
         <li key={tech} className="flex items-center gap-1.5 border border-border bg-void px-2 py-0.5 text-xs text-white">
           <TechIcon name={tech} className="h-3 w-3" />
@@ -137,13 +134,14 @@ function Stack({ items }: { items: string[] }) {
 
 /** Código y demo si existen; si no, una línea discreta. */
 function Links({ project }: { project: Project }) {
+  const { t } = useLocale()
   const links = [
-    { href: project.repo, label: "Código", Icon: Github },
-    { href: project.demo, label: "Demo", Icon: Eye },
+    { href: project.repo, label: t.projects.code, Icon: Github },
+    { href: project.demo, label: t.projects.demo, Icon: Eye },
   ].filter((l) => !isPlaceholder(l.href))
 
   if (!links.length) {
-    return <p className="text-xs font-bold uppercase tracking-[0.15em] text-dim">Código privado · sin demo pública</p>
+    return <p className="text-xs font-bold uppercase tracking-[0.15em] text-dim">{t.projects.noLinks}</p>
   }
 
   return (
@@ -180,6 +178,7 @@ const CARD_STACK = 4
  * título corto no hace una tarjeta más baja que su vecina.
  */
 function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const { t } = useLocale()
   const extra = project.stack.length - CARD_STACK
 
   return (
@@ -215,7 +214,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
           <span className="font-bold text-cyan">{project.context}</span> · {project.roles[0]}
         </p>
 
-        <ul className="flex flex-wrap gap-1.5" aria-label="Stack principal">
+        <ul className="flex flex-wrap gap-1.5" aria-label={t.projects.mainStack}>
           {project.stack.slice(0, CARD_STACK).map((tech) => (
             <li key={tech} className="flex items-center gap-1.5 border border-border bg-void px-2 py-0.5 text-xs text-white">
               <TechIcon name={tech} className="h-3 w-3" />
@@ -230,7 +229,7 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
           onClick={onOpen}
           className="btn-hard group/btn [--btn-drop:3px] mt-auto flex w-fit items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-white"
         >
-          Ver detalles
+          {t.projects.details}
           <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
         </button>
       </div>
@@ -247,23 +246,24 @@ const shotsOf = (p: Project) => [p.image, ...(p.gallery ?? [])].filter(Boolean)
  * contenido, mismo orden: qué resuelve, IA, resultado, para quién y rol,
  * stack, enlaces. Es el orden que piden quienes revisan portafolios.
  */
-function filesOf(p: Project) {
+function filesOf(p: Project, t: Copy) {
+  const f = t.projects.files
   const text = (body: string) => <p className="max-w-[65ch] text-base leading-relaxed text-white">{body}</p>
   return [
-    { id: "resuelve", file: "README.md", Icon: FileText, label: "Qué resuelve", body: text(p.detail) },
-    ...(p.ai ? [{ id: "ia", file: "ia.md", Icon: FileText, label: "Cómo uso la IA", body: text(p.ai) }] : []),
+    { id: "resuelve", file: f.solves.file, Icon: FileText, label: f.solves.label, body: text(p.detail) },
+    ...(p.ai ? [{ id: "ia", file: f.ai.file, Icon: FileText, label: f.ai.label, body: text(p.ai) }] : []),
     ...(p.impact
-      ? [{ id: "resultado", file: "resultado.log", Icon: FileText, label: "Resultado", body: text(p.impact) }]
+      ? [{ id: "resultado", file: f.result.file, Icon: FileText, label: f.result.label, body: text(p.impact) }]
       : []),
     {
       id: "equipo",
-      file: "equipo.yml",
+      file: f.team.file,
       Icon: FileCode,
-      label: "Para quién y mi rol",
+      label: f.team.label,
       body: (
         <div className="flex flex-col gap-2 text-base">
           <p>
-            <span className="text-dim">para: </span>
+            <span className="text-dim">{t.projects.for}</span>
             <span className="font-bold text-cyan">{p.context}</span>
           </p>
           <ul className="flex flex-col gap-1">
@@ -277,18 +277,19 @@ function filesOf(p: Project) {
         </div>
       ),
     },
-    { id: "stack", file: p.kind === "mobile" ? "build.gradle.kts" : "package.json", Icon: FileCode, label: "Stack", body: <Stack items={p.stack} /> },
-    { id: "enlaces", file: "links.txt", Icon: FileText, label: "Enlaces", body: <Links project={p} /> },
+    { id: "stack", file: p.kind === "mobile" ? "build.gradle.kts" : "package.json", Icon: FileCode, label: f.stack.label, body: <Stack items={p.stack} /> },
+    { id: "enlaces", file: f.links.file, Icon: FileText, label: f.links.label, body: <Links project={p} /> },
   ]
 }
 
 /** Botón de cerrar de las barras de título. */
 function CloseButton({ onClose, dark }: { onClose: () => void; dark?: boolean }) {
+  const { t } = useLocale()
   return (
     <button
       type="button"
       onClick={onClose}
-      aria-label="Cerrar detalle"
+      aria-label={t.projects.close}
       className={`grid h-10 w-10 shrink-0 place-items-center transition-colors ${
         dark ? "hover:bg-mag hover:text-black" : "hover:bg-black hover:text-white"
       }`}
@@ -309,7 +310,8 @@ const boot = (i: number) =>
  * decorado: llevan a cada bloque del editor.
  */
 function IdeDetail({ project, onClose }: { project: Project; onClose: () => void }) {
-  const files = filesOf(project)
+  const { t } = useLocale()
+  const files = filesOf(project, t)
   const shots = shotsOf(project)
   const [active, setActive] = useState(files[0].id)
   const [shot, setShot] = useState(0)
@@ -336,7 +338,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[13rem_1fr_21rem] lg:overflow-hidden">
         {/* Árbol del proyecto */}
-        <nav aria-label="Archivos del proyecto" className="hidden border-r-2 border-border bg-void py-3 text-sm lg:block">
+        <nav aria-label={t.projects.projectFiles} className="hidden border-r-2 border-border bg-void py-3 text-sm lg:block">
           <p className="px-3 pb-2 text-xs font-bold uppercase tracking-[0.2em] text-dim">Project</p>
           <p className="flex items-center gap-2 px-3 py-1 text-white">
             <Folder className="h-4 w-4 text-cyan" aria-hidden="true" />
@@ -361,7 +363,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
 
         {/* Editor */}
         <div className="flex min-h-0 flex-col lg:overflow-hidden">
-          <nav aria-label="Archivos abiertos" className="flex shrink-0 overflow-x-auto border-b-2 border-border bg-void">
+          <nav aria-label={t.projects.openFiles} className="flex shrink-0 overflow-x-auto border-b-2 border-border bg-void">
             {files.map((f) => (
               <button
                 key={f.id}
@@ -411,7 +413,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
 
         {/* Emulador */}
         <aside
-          aria-label="Capturas de la app"
+          aria-label={t.projects.screenshotsOf}
           className="order-first flex flex-col border-b-2 border-line bg-void lg:order-none lg:overflow-y-auto lg:border-b-0 lg:border-l-2"
         >
           <p className="flex items-center gap-2 border-b-2 border-border px-3 py-2 text-xs font-bold uppercase tracking-[0.15em] text-dim">
@@ -437,7 +439,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
                   <img
                     key={shots[shot]}
                     src={shots[shot]}
-                    alt={`Captura ${shot + 1} de ${project.title}`}
+                    alt={t.projects.screenshotAlt(shot + 1, project.title)}
                     className="block w-full animate-in fade-in-0 slide-in-from-right-4 duration-300"
                   />
                   <div className="h-5" />
@@ -447,7 +449,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
                     <button
                       type="button"
                       onClick={() => setShot((shot - 1 + shots.length) % shots.length)}
-                      aria-label="Captura anterior"
+                      aria-label={t.projects.prevShot}
                       className="btn-hard [--btn-drop:3px] grid h-10 w-10 place-items-center text-white"
                     >
                       <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -457,7 +459,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
                         key={src}
                         type="button"
                         onClick={() => setShot(i)}
-                        aria-label={`Ver captura ${i + 1}`}
+                        aria-label={t.projects.viewShot(i + 1)}
                         aria-current={i === shot ? "true" : undefined}
                         className="h-2.5 w-2.5 border border-line transition-colors aria-[current=true]:bg-cyan"
                       />
@@ -465,7 +467,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
                     <button
                       type="button"
                       onClick={() => setShot((shot + 1) % shots.length)}
-                      aria-label="Captura siguiente"
+                      aria-label={t.projects.nextShot}
                       className="btn-hard [--btn-drop:3px] grid h-10 w-10 place-items-center text-white"
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -476,7 +478,7 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
             ) : (
               <div className="flex aspect-[9/16] w-40 flex-col items-center justify-center gap-3 border-4 border-dashed border-border text-center text-xs text-dim lg:w-52">
                 <Smartphone className="h-8 w-8" aria-hidden="true" />
-                Capturas en camino
+                {t.projects.shotsSoon}
               </div>
             )}
           </div>
@@ -486,9 +488,9 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
       {/* Barra de estado */}
       {/* Barra de estado: estado real, años y lenguaje principal. */}
       <p className="flex shrink-0 items-center gap-4 border-t-2 border-line bg-panel px-3 py-1 text-xs text-dim">
-        <span className={project.status === "activo" ? "text-droid" : ""}>
+        <span className={project.status === "active" ? "text-droid" : ""}>
           <span aria-hidden="true">● </span>
-          {project.status}
+          {t.projects.status[project.status]}
         </span>
         <span>{project.year}</span>
         <span className="ml-auto">{project.stack[0]}</span>
@@ -503,12 +505,13 @@ function IdeDetail({ project, onClose }: { project: Project; onClose: () => void
  * costado un panel de inspector con quién, qué rol y con qué.
  */
 function BrowserDetail({ project, onClose }: { project: Project; onClose: () => void }) {
-  const files = filesOf(project)
+  const { t } = useLocale()
+  const files = filesOf(project, t)
   const [story, facts] = [files.filter((f) => ["resuelve", "ia", "resultado"].includes(f.id)), files.slice(-3)]
   const shots = shotsOf(project)
   const [shot, setShot] = useState(0)
   const live = !isPlaceholder(project.demo)
-  const url = live ? project.demo.replace(/^https?:\/\//, "") : `privado://${project.slug}`
+  const url = live ? project.demo.replace(/^https?:\/\//, "") : `${t.projects.privateScheme}://${project.slug}`
 
   return (
     <>
@@ -536,7 +539,7 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
             rel="noopener noreferrer"
             className="btn-hard [--btn-drop:3px] flex shrink-0 items-center gap-1.5 px-3 py-1.5 font-bold uppercase tracking-[0.15em] text-white"
           >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Abrir
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" /> {t.projects.open}
           </a>
         )}
       </div>
@@ -549,7 +552,7 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
               <img
                 key={shots[shot]}
                 src={shots[shot]}
-                alt={`Captura ${shot + 1} de ${project.title}`}
+                alt={t.projects.screenshotAlt(shot + 1, project.title)}
                 className="block w-full animate-in fade-in-0 duration-500"
               />
               {shots.length > 1 && (
@@ -559,7 +562,7 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
                       key={src}
                       type="button"
                       onClick={() => setShot(i)}
-                      aria-label={`Ver captura ${i + 1}`}
+                      aria-label={t.projects.viewShot(i + 1)}
                       aria-current={i === shot ? "true" : undefined}
                       className="btn-hard [--btn-drop:3px] grid h-10 w-10 place-items-center bg-void text-xs font-bold text-white"
                     >
@@ -588,9 +591,9 @@ function BrowserDetail({ project, onClose }: { project: Project; onClose: () => 
         </div>
 
         {/* Inspector */}
-        <aside aria-label="Ficha del proyecto" className="flex flex-col border-t-2 border-line bg-void lg:overflow-y-auto lg:border-t-0 lg:border-l-2">
+        <aside aria-label={t.projects.sheetLabel} className="flex flex-col border-t-2 border-line bg-void lg:overflow-y-auto lg:border-t-0 lg:border-l-2">
           <p className="border-b-2 border-border px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-dim">
-            Ficha del proyecto
+            {t.projects.sheetLabel}
           </p>
           <div className="flex flex-col gap-7 p-6">
             {facts.map((f, i) => (
@@ -642,6 +645,8 @@ function ProjectDetail({
 }
 
 export function Projects() {
+  const { t, projects } = useLocale()
+  const ordered = order(projects)
   const ref = useReveal<HTMLElement>()
   const [tab, setTab] = useState<Tab>("featured")
   const [selected, setSelected] = useState<Project | null>(null)
@@ -652,8 +657,7 @@ export function Projects() {
   // hasta que se elige una pestaña o se quita.
   const [tech, setTech] = useState<string | null>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const items = tech ? ordered.filter((p) => usesTech(p, tech)) : byTab(tab)
-  const current = TABS.find((t) => t.id === tab)!
+  const items = tech ? ordered.filter((p) => usesTech(p, tech)) : byTab(ordered, tab)
 
   useEffect(() => {
     const onTech = (e: Event) => setTech((e as CustomEvent<string>).detail)
@@ -673,7 +677,7 @@ export function Projects() {
     if (!delta) return
     e.preventDefault()
     const next = (index + delta + TABS.length) % TABS.length
-    setTab(TABS[next].id)
+    setTab(TABS[next])
     setTech(null)
     tabRefs.current[next]?.focus()
   }
@@ -684,32 +688,32 @@ export function Projects() {
       ref={ref}
       className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <SectionHeader command="git log --oneline" title="Proyectos" note={`${projects.length} entradas`} />
+      <SectionHeader command="git log --oneline" title={t.projects.title} note={t.projects.entries(projects.length)} />
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div role="tablist" aria-label="Filtrar proyectos" className="flex flex-wrap gap-2">
-          {TABS.map((t, i) => {
-            const isSelected = t.id === tab
+        <div role="tablist" aria-label={t.projects.filter} className="flex flex-wrap gap-2">
+          {TABS.map((id, i) => {
+            const isSelected = id === tab
             return (
               <button
-                key={t.id}
+                key={id}
                 ref={(el) => {
                   tabRefs.current[i] = el
                 }}
                 role="tab"
-                id={`tab-projects-${t.id}`}
+                id={`tab-projects-${id}`}
                 aria-selected={isSelected && !tech}
                 aria-controls="projects-panel"
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => {
-                  setTab(t.id)
+                  setTab(id)
                   setTech(null)
                 }}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className="btn-hard [--btn-drop:3px] flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase tracking-[0.15em] text-white"
               >
-                {t.label}
-                <span className={isSelected ? "text-mag" : "text-cyan"}>{byTab(t.id).length}</span>
+                {t.projects.tabs[id].label}
+                <span className={isSelected ? "text-mag" : "text-cyan"}>{byTab(ordered, id).length}</span>
               </button>
             )
           })}
@@ -717,19 +721,18 @@ export function Projects() {
         {tech ? (
           <p className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-dim" role="status">
             <span>
-              Con <span className="text-cyan">{tech}</span> · {items.length}{" "}
-              {items.length === 1 ? "proyecto" : "proyectos"}
+              {t.projects.withTech} <span className="text-cyan">{tech}</span> · {t.projects.count(items.length)}
             </span>
             <button
               type="button"
               onClick={() => setTech(null)}
               className="btn-hard [--btn-drop:3px] flex items-center gap-1.5 px-3 py-2 text-white"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" /> Quitar filtro
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> {t.projects.clear}
             </button>
           </p>
         ) : (
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{current.note}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-dim">{t.projects.tabs[tab].note}</p>
         )}
       </div>
 

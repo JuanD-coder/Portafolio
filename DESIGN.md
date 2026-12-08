@@ -228,7 +228,17 @@ Coreografía actual:
 
 ## 8. Voz y copy
 
-- Todo el copy visible en español, en registro neutro y profesional.
+- Dos idiomas: `/` en español (`<html lang="es">`) y `/en` en inglés
+  (`<html lang="en">`), ambos con registro neutro y profesional y los mismos
+  hechos. El selector `ES | EN` de la navegación es un enlace a la otra ruta.
+- Dónde viven las cadenas: `lib/i18n/es.ts` (fuente del tipo `Copy`) y
+  `lib/i18n/en.ts`; el texto de cada proyecto está en `projects.data` de cada
+  una. Los datos que no cambian con el idioma (slug, tipo, año, estado, stack,
+  enlaces, imágenes) están en `lib/content.ts`. Los componentes leen todo con
+  `useLocale()`. Un texto nuevo se añade en los dos archivos o no compila.
+- No se traducen los nombres de tecnologías, los comandos de terminal de los
+  títulos de sección (`git log --oneline`, `ls ~/skills`…), el arte ASCII,
+  slugs, URLs ni correos.
 - Títulos de sección como comandos reales de Linux (`git log`, `ls`,
   `cat readme.md`, `ping`).
 - Estado real de cada proyecto (`activo`, `entregado`, `archivado`, `en

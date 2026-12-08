@@ -5,6 +5,7 @@ import { Mail, Linkedin, Github, FileText } from "lucide-react"
 import { SectionHeader } from "./section-header"
 import { useReveal } from "@/hooks/use-reveal"
 import { isPlaceholder, profile } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
 
 /** Retrato en braille que antes ocupaba el hero. Ahí competía con el nombre
  *  y la propuesta; aquí cierra la página como una firma. */
@@ -25,6 +26,7 @@ const ASCII = `⢸⣇⢹⣿⣿⣿⣿⣿⣿⣿⢿⡟⣿⣻⢿⣿⡷⢉⣾⣿⣮�
 ⣿⣽⣷⠀⠓⠷⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠟⠋⣡⠴⢮⡽⡹⢧`
 
 export function Contact() {
+  const { t } = useLocale()
   const ref = useReveal<HTMLElement>()
 
   const nodes = [
@@ -43,7 +45,7 @@ export function Contact() {
       fill: "var(--mag)",
     },
     {
-      label: "Correo",
+      label: t.email,
       value: profile.email,
       href: `mailto:${profile.email}`,
       Icon: Mail,
@@ -51,12 +53,12 @@ export function Contact() {
     },
     {
       label: "CV",
-      value: "Descargar PDF",
+      value: t.contact.cvValue,
       href: profile.resume,
       Icon: FileText,
       fill: "var(--line)",
     },
-    // Un enlace que dice "Pendiente" se lee como sitio sin terminar: lo que
+    // Un enlace que dice t.contact.pending se lee como sitio sin terminar: lo que
     // no existe todavía no se muestra.
   ].filter(({ href }) => !isPlaceholder(href))
 
@@ -66,16 +68,15 @@ export function Contact() {
       ref={ref}
       className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <SectionHeader command="ping ./contact" title="Contacto" accent="cyan" />
+      <SectionHeader command="ping ./contact" title={t.contact.title} accent="cyan" />
 
       <div className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5" data-reveal>
           <h3 className="font-display text-3xl font-bold uppercase leading-tight text-white sm:text-4xl">
-            ¿Empezamos algo?
+            {t.contact.heading}
           </h3>
           <p className="reading mt-5 max-w-md text-base text-dim">
-            {profile.availability}: desarrollo web, Android y sistemas con IA.
-            Escríbeme y te respondo con lo que necesito saber para darte una estimación.
+            {t.availability}: {t.contact.body}
           </p>
 
           <a
@@ -83,7 +84,7 @@ export function Contact() {
             className="btn-hard mt-8 inline-flex items-center gap-3 bg-void px-6 py-4 text-base font-bold uppercase tracking-[0.15em] text-white"
           >
             <Mail className="h-5 w-5" aria-hidden="true" />
-            Escribir un correo
+            {t.contact.cta}
           </a>
           <p className="caret mt-3 text-sm text-dim">{profile.email}</p>
         </div>
@@ -143,7 +144,7 @@ export function Contact() {
           <li aria-hidden="true" className="sm:col-start-2 sm:row-span-3 sm:row-start-1">
             <figure className="window h-full">
               <figcaption>
-                <span>firma.txt</span>
+                <span>{t.contact.signature}</span>
               </figcaption>
               <pre className="window-body grid flex-1 select-none place-items-center bg-void p-3 text-[0.8rem] leading-[13px] text-dim">
                 {ASCII}

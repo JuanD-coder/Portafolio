@@ -2,7 +2,8 @@
 
 import { SectionHeader } from "./section-header"
 import { useReveal } from "@/hooks/use-reveal"
-import { bio, patterns, profile, stats } from "@/lib/content"
+import { profile, stats } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
 
 /**
  * Ficha de personaje: retrato y datos a la izquierda, la historia a la
@@ -11,6 +12,8 @@ import { bio, patterns, profile, stats } from "@/lib/content"
  * zsh, editor) se fue: es identidad, no experiencia.
  */
 export function About() {
+  const { t } = useLocale()
+  const { bio, patterns } = t.about
   const ref = useReveal<HTMLElement>()
 
   return (
@@ -19,7 +22,7 @@ export function About() {
       ref={ref}
       className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
-      <SectionHeader command="cat README.md" title="Sobre mí" note="Quién escribe el código" />
+      <SectionHeader command="cat README.md" title={t.about.title} note={t.about.note} />
 
       <div className="flex flex-col border-2 border-line bg-panel lg:flex-row" data-reveal>
         {/* ---- Columna del personaje ---- */}
@@ -28,13 +31,13 @@ export function About() {
             {profile.portrait && (
               <img
                 src={profile.portrait}
-                alt={`Retrato de ${profile.name}`}
+                alt={t.about.portraitAlt(profile.name)}
                 className="h-full w-full object-cover [image-rendering:pixelated]"
               />
             )}
           </div>
           <dl className="w-full space-y-1 text-sm">
-            {stats().map(([k, v]) => (
+            {stats(t.about.stats).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
                 <dt className="font-bold text-cyan">{k}</dt>
                 <dd className="text-right text-white">{v}</dd>
@@ -56,7 +59,7 @@ export function About() {
 
           <div>
             <h3 className="border-b-2 border-border pb-2 text-xs font-bold uppercase tracking-[0.2em] text-mag">
-              Cómo trabajo
+              {t.about.howIWork}
             </h3>
             <ul className="mt-4 space-y-3 text-sm leading-relaxed text-white">
               {patterns.map((p) => (

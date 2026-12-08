@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject, type React
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
 import type { Group, Material } from "three"
+import { useLocale } from "@/lib/i18n"
 
 /**
  * Bugdroid en malla de alambre, girando sobre su eje.
@@ -171,6 +172,7 @@ function Droid({ spin, dragRef }: { spin: boolean; dragRef: MutableRefObject<num
 }
 
 export function AndroidDroid() {
+  const { t } = useLocale()
   const hostRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [reduced, setReduced] = useState(false)
@@ -205,7 +207,7 @@ export function AndroidDroid() {
     <div ref={hostRef} className="relative h-full w-full select-none">
       <div
         role="img"
-        aria-label="Mascota de Android en malla de alambre. Mantén pulsado para detenerla y arrastra para girarla."
+        aria-label={t.skills.mascot}
         // pan-y: el arrastre horizontal gira al droide y el vertical sigue
         // haciendo scroll en móvil.
         className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"

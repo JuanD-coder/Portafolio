@@ -2,7 +2,8 @@
 
 import { ArrowDown, FileText, Github, Linkedin, Mail, Terminal } from "lucide-react"
 import { TechIcon } from "./tech-icon"
-import { profile, isPlaceholder, projects, yearsCoding } from "@/lib/content"
+import { profile, isPlaceholder, yearsCoding } from "@/lib/content"
+import { useLocale } from "@/lib/i18n"
 
 /** El stack principal, en el orden en que más se usa. */
 const CORE = ["Kotlin", "Python", "TypeScript", "Next.js"]
@@ -15,15 +16,16 @@ const CORE = ["Kotlin", "Python", "TypeScript", "Next.js"]
  * no decía nada sobre el trabajo.
  */
 export function Hero() {
-  const active = projects.filter((p) => p.status === "activo").length
+  const { t, projects } = useLocale()
+  const active = projects.filter((p) => p.status === "active").length
   const socials = [
     { href: profile.github, label: "GitHub", Icon: Github, hover: "hover:bg-cyan" },
     { href: profile.linkedin, label: "LinkedIn", Icon: Linkedin, hover: "hover:bg-mag" },
-    { href: `mailto:${profile.email}`, label: "Correo", Icon: Mail, hover: "hover:bg-line" },
+    { href: `mailto:${profile.email}`, label: t.email, Icon: Mail, hover: "hover:bg-line" },
   ]
   const proof: [string, string][] = [
-    [`${yearsCoding()}`, "años programando"],
-    [`${active}`, "proyectos activos"],
+    [`${yearsCoding()}`, t.hero.yearsLabel],
+    [`${active}`, t.hero.activeLabel],
   ]
 
   return (
@@ -40,7 +42,7 @@ export function Hero() {
               <span>boot: {profile.handle}</span>
             </div>
             <span className="hidden border-2 border-line bg-line px-3 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-black shadow-[3px_3px_0_var(--mag)] sm:inline-block">
-              {profile.availability}
+              {t.availability}
             </span>
           </div>
 
@@ -51,14 +53,14 @@ export function Hero() {
                 Juan David
               </h1>
               <p className="mt-4 font-display text-lg font-bold uppercase text-cyan sm:text-3xl">
-                {profile.role}
+                {t.role}
               </p>
             </div>
 
             <p className="max-w-[52ch] text-md leading-relaxed text-white sm:text-lg">
-              Diseño y entrego de punta a punta <b className="text-cyan">sistemas web</b>,{" "}
-              <b className="text-cyan">apps Android</b> y <b className="text-cyan">agentes con LLMs</b> que ya
-              están en producción.
+              {t.hero.pitchLead} <b className="text-cyan">{t.hero.pitchBold[0]}</b>,{" "}
+              <b className="text-cyan">{t.hero.pitchBold[1]}</b> {t.hero.pitchAnd}{" "}
+              <b className="text-cyan">{t.hero.pitchBold[2]}</b> {t.hero.pitchTail}
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -67,13 +69,13 @@ export function Hero() {
                 data-accent="cyan"
                 className="btn-hard flex items-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white"
               >
-                <ArrowDown className="h-4 w-4" aria-hidden="true" /> Ver proyectos
+                <ArrowDown className="h-4 w-4" aria-hidden="true" /> {t.hero.projects}
               </a>
               <a
                 href="#contact"
                 className="btn-hard flex items-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white"
               >
-                <Mail className="h-4 w-4" aria-hidden="true" /> Contactar
+                <Mail className="h-4 w-4" aria-hidden="true" /> {t.hero.contact}
               </a>
               {!isPlaceholder(profile.resume) && (
                 <a
@@ -81,7 +83,7 @@ export function Hero() {
                   download
                   className="btn-hard flex items-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white"
                 >
-                  <FileText className="h-4 w-4" aria-hidden="true" /> Descargar CV
+                  <FileText className="h-4 w-4" aria-hidden="true" /> {t.hero.resume}
                 </a>
               )}
             </div>
@@ -101,13 +103,13 @@ export function Hero() {
 
             <dl className="flex-1 space-y-5 border-b-4 border-line p-6">
               <div>
-                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-mag">Hoy</dt>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-mag">{t.hero.now}</dt>
                 <dd className="mt-1 text-base text-white">
-                  Ingeniero de software / IA en <b>Amazonian Coffee Co.</b>
+                  {t.hero.nowRole} <b>{profile.company}</b>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-mag">Stack principal</dt>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-mag">{t.hero.mainStack}</dt>
                 <dd className="mt-2 flex flex-wrap gap-2">
                   {CORE.map((tech) => (
                     <span key={tech} className="flex items-center gap-1.5 border border-border px-2.5 py-1 text-sm text-white">
@@ -118,7 +120,7 @@ export function Hero() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-mag">Base</dt>
+                <dt className="text-xs font-bold uppercase tracking-[0.2em] text-mag">{t.hero.base}</dt>
                 <dd className="mt-1 text-base text-white">{profile.location}</dd>
               </div>
             </dl>
