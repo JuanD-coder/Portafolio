@@ -13,6 +13,7 @@ Comparar: `git diff c90d557..feat/recruiter-review` o correr ambas carpetas con 
 - S5 (midudev): nada de porcentajes ni niveles en las skills, y nada de enlaces o marcos "pendientes".
 - S7 (L5): "mejora el diseño como los espacios, cómo se presentan las skills de cada proyecto etc para que el reclutador entienda rápido y fácil lo que hago y la experiencia". Guía: ui-ux-pro-max (patrón portfolio-grid: Hero › Proyectos › Sobre mí › Contacto; escala tipográfica modular; 65-75 caracteres por línea).
 - S6 (los puntos 1 y 2 del análisis): el título, la descripción y la vista previa del enlace coherentes con el rol actual.
+- S8 (L17, punto 5 del análisis): versión en inglés. `/` sigue en español; `/en` en inglés, con `lang` correcto en el HTML servido, metadatos por idioma con `hreflang` en ambos sentidos y selector ES/EN funcional en la navegación (escritorio y móvil). Todo el texto visible, `aria-label` y `alt` traducidos, datos de proyectos incluidos; nombres de tecnologías y comandos de terminal sin cambios. Mismos hechos, sin afirmaciones nuevas. Mismo diseño.
 
 ## Tasks
 
@@ -24,6 +25,7 @@ Comparar: `git diff c90d557..feat/recruiter-review` o correr ambas carpetas con 
 | T4 | S5 | Skills sin rombos de nivel. Contacto oculta lo que no existe (el CV). Retrato = avatar público de GitHub | inline |
 | T6 | S7 | Rediseño: orden Hero › Proyectos › Skills › Sobre mí › Contacto; hero con propuesta y pruebas en lugar del ASCII; tarjeta destacada en historia + ficha técnica; stack con logos (`components/tech-icon.tsx`, compartido con Skills); Sobre mí sin pestañas; escala tipográfica alineada a los tokens de `globals.css` | inline |
 | T5 | S6 | `metadata` con título y descripción nuevos, Open Graph y Twitter, más `app/opengraph-image.tsx` | inline |
+| T7 | S8 | Versión en inglés en `/en` con selector de idioma | delegada (respaldo de contexto: toca todos los componentes y `content.ts`) |
 
 ## Supuestos a confirmar
 
@@ -56,3 +58,5 @@ Comparar: `git diff c90d557..feat/recruiter-review` o correr ambas carpetas con 
 - L14: Detalle móvil = IDE (menú, árbol del proyecto y pestañas que navegan a cada bloque, editor con números de línea, emulador "Running devices" con galería, barra de estado). Detalle web/backend/producto = navegador (pestaña, barra de dirección con la demo real o `privado://slug`, captura como página, panel "Elements"). Campo opcional `gallery` en `Project`. Animación `.crt-dialog` (encendido/apagado CRT con `@starting-style` + `allow-discrete`), cascada del contenido, tarjetas que se elevan. `DESIGN.md` creado (nombre en grafía correcta). Verificado en Edge: ambos layouts en desktop y 390 px, galería (siguiente, vuelta, anterior) con una `gallery` temporal ya revertida, Esc cierra, sin errores de página; lint 0 errores, tsc y build en verde.
 - L15 (2026-12-08): "Haz que cada cosa seaa fuuncional yy muestere o indiquea algo ya que solo de liindo y es clikeable es mejor quitare la opcion"
 - L16: Quitado el decorado que imitaba controles: botones "— ▢ ✕" de firma.txt, menú File/Edit/… y botón "▶ app" del IDE, "UTF-8 · LF", cuadritos de ventana y flechas/recargar del navegador, pestañas Console/Network (ahora "Ficha del proyecto"), rombos de la barra de Skills. Chips de Skills: con proyectos = botón con contador que filtra Proyectos por esa tecnología (evento `projects:tech`, `usesTech` ignora lo entre paréntesis); sin proyectos = etiqueta quieta sin hover. Proyectos muestra "Con X · N proyectos" + "Quitar filtro"; elegir pestaña lo quita. DESIGN.md: principio "Si parece clickeable, funciona". Verificado en Edge (React → 3 tarjetas y scroll a Proyectos; LLMs (OpenRouter) → 3; quitar filtro; pestaña limpia filtro; sin errores); lint 0 errores, tsc y build en verde.
+- L17 (2026-12-08): "5, 6, 1,"
+- L18: punto 6 ya resuelto: `RetroLoader` está fuera del árbol desde el rediseño (`app/page.tsx`); el hero se pinta al instante. Punto 1: la única demo pública sin captura (encuesta-caficultores.vercel.app) abre en el login: no sirve como captura y no se agrega; las nueve restantes son privadas y dependen del usuario. Punto 5 → S8/T7, delegado a un writer.
