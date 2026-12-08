@@ -463,7 +463,8 @@
 /* El elemento activo de una nav queda hundido y relleno: es la misma señal
    que da un botón pulsado, y se apoya en el aria-current que ya existe. */
 .btn-hard[aria-current="true"],
-.btn-hard[aria-pressed="true"] {
+.btn-hard[aria-pressed="true"],
+.btn-hard[aria-selected="true"] {
   background: var(--line);
   color: #000;
   transform: translate(var(--btn-drop), var(--btn-drop));
@@ -593,4 +594,9 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* Con un <dialog> modal abierto la página de atrás no se desplaza. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

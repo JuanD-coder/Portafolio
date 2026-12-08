@@ -86,20 +86,6 @@ export function Contact() {
             Escribir un correo
           </a>
           <p className="caret mt-3 text-sm text-dim">{profile.email}</p>
-
-          <figure className="window mt-10 w-fit" aria-hidden="true">
-            <figcaption>
-              <span>firma.txt</span>
-              <span className="flex items-center gap-1.5 text-sm leading-none">
-                <span>—</span>
-                <span>▢</span>
-                <span>✕</span>
-              </span>
-            </figcaption>
-            <pre className="window-body select-none bg-void p-3 text-[0.55rem] leading-[9px] text-dim sm:text-[0.65rem] sm:leading-[11px]">
-              {ASCII}
-            </pre>
-          </figure>
         </div>
 
         {/* Cada red es una tarjeta con borde duro: icono, nombre y destino.
@@ -107,7 +93,7 @@ export function Contact() {
             la esquina — es la estrella de Mario de kimu, que solo existe
             mientras interactúas. */}
         <ul
-          className="grid content-start gap-4 sm:grid-cols-2 lg:col-span-7"
+          className="grid gap-4 sm:grid-cols-2 lg:col-span-7"
           data-reveal
           style={{ "--reveal-delay": "100ms" } as CSSProperties}
         >
@@ -129,7 +115,7 @@ export function Contact() {
 
             if (pending) {
               return (
-                <li key={label}>
+                <li key={label} className="sm:col-start-1">
                   <span className="flex h-full items-center gap-4 border-2 border-dashed border-border p-4 text-dim">
                     {body}
                   </span>
@@ -138,7 +124,7 @@ export function Contact() {
             }
 
             return (
-              <li key={label}>
+              <li key={label} className="sm:col-start-1">
                 <a
                   href={href}
                   target={href.startsWith("http") ? "_blank" : undefined}
@@ -152,6 +138,23 @@ export function Contact() {
               </li>
             )
           })}
+          {/* La firma ocupa la columna derecha, a lo alto de las tres redes:
+              sin huecos y sin estirar ninguna tarjeta. */}
+          <li aria-hidden="true" className="sm:col-start-2 sm:row-span-3 sm:row-start-1">
+            <figure className="window h-full">
+              <figcaption>
+                <span>firma.txt</span>
+                <span className="flex items-center gap-1.5 text-sm leading-none">
+                  <span>—</span>
+                  <span>▢</span>
+                  <span>✕</span>
+                </span>
+              </figcaption>
+              <pre className="window-body grid flex-1 select-none place-items-center bg-void p-3 text-[0.8rem] leading-[13px] text-dim">
+                {ASCII}
+              </pre>
+            </figure>
+          </li>
         </ul>
       </div>
     </section>
