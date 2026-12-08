@@ -1,7 +1,27 @@
 "use client"
 
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react"
-import { ArrowRight, Eye, Github, Lightbulb, Monitor, Server, Smartphone, X, type LucideIcon } from "lucide-react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  FileCode,
+  FileText,
+  Folder,
+  Github,
+  Globe,
+  Lightbulb,
+  Lock,
+  Monitor,
+  Play,
+  RotateCw,
+  Server,
+  Smartphone,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 import { SectionHeader } from "./section-header"
 import { TechIcon } from "./tech-icon"
 import { useReveal } from "@/hooks/use-reveal"
@@ -158,7 +178,8 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
 
   return (
     <article
-      className="panel group flex h-full flex-col"
+      // `translate` y no `transform`: el reveal deja fijado transform.
+      className="panel group flex h-full flex-col transition-[translate] duration-300 ease-out hover:-translate-y-1"
       data-weight={project.featured ? "loud" : undefined}
       // "in" desde el montaje: al cambiar de pestaña las tarjetas nuevas
       // entran en cascada; con [data-reveal] a secas quedaban invisibles,
@@ -201,127 +222,431 @@ function ProjectCard({ project, index, onOpen }: { project: Project; index: numb
         <button
           type="button"
           onClick={onOpen}
-          className="btn-hard [--btn-drop:3px] mt-auto flex w-fit items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-white"
+          className="btn-hard group/btn [--btn-drop:3px] mt-auto flex w-fit items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-white"
         >
-          Ver detalles <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          Ver detalles
+          <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
         </button>
       </div>
     </article>
   )
 }
 
-/**
- * Detalle del proyecto en un <dialog> nativo: Esc, clic fuera o la X lo
- * cierran, y el foco vuelve solo al botón que lo abrió. El orden sigue lo
- * que recomiendan quienes revisan portafolios: qué resuelve, qué hice yo,
- * cómo, con qué resultado, y los enlaces para comprobarlo.
- */
-function ProjectDetail({
-  project,
-  dialogRef,
-  onClose,
-}: {
-  project: Project | null
-  dialogRef: RefObject<HTMLDialogElement | null>
-  onClose: () => void
-}) {
-  return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      // Un clic en el fondo llega al propio <dialog>: cierra.
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-      aria-labelledby="project-detail-title"
-      className="m-auto max-h-[92vh] w-[min(68rem,94vw)] overflow-y-auto border-4 border-line bg-panel p-0 text-white backdrop:bg-black/85"
-    >
-      {project && (
-        <>
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-line bg-line px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-black">
-            <span>{project.slug}.md</span>
-            <button
-              type="button"
-              onClick={() => dialogRef.current?.close()}
-              aria-label="Cerrar detalle"
-              className="grid h-9 w-9 place-items-center hover:bg-black hover:text-white"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
+/** Todas las capturas del proyecto, en orden. */
+const shotsOf = (p: Project) => [p.image, ...(p.gallery ?? [])].filter(Boolean)
 
-          <div className="grid lg:grid-cols-[1fr_20rem]">
-            <div className="flex flex-col gap-7 p-6 sm:p-8">
-              <header className="flex flex-col gap-3">
+/**
+ * El contenido del detalle partido en "archivos". El IDE los lista en el
+ * árbol y en las pestañas; el navegador los muestra como la página. Mismo
+ * contenido, mismo orden: qué resuelve, IA, resultado, para quién y rol,
+ * stack, enlaces. Es el orden que piden quienes revisan portafolios.
+ */
+function filesOf(p: Project) {
+  const text = (body: string) => <p className="max-w-[65ch] text-base leading-relaxed text-white">{body}</p>
+  return [
+    { id: "resuelve", file: "README.md", Icon: FileText, label: "Qué resuelve", body: text(p.detail) },
+    ...(p.ai ? [{ id: "ia", file: "ia.md", Icon: FileText, label: "Cómo uso la IA", body: text(p.ai) }] : []),
+    ...(p.impact
+      ? [{ id: "resultado", file: "resultado.log", Icon: FileText, label: "Resultado", body: text(p.impact) }]
+      : []),
+    {
+      id: "equipo",
+      file: "equipo.yml",
+      Icon: FileCode,
+      label: "Para quién y mi rol",
+      body: (
+        <div className="flex flex-col gap-2 text-base">
+          <p>
+            <span className="text-dim">para: </span>
+            <span className="font-bold text-cyan">{p.context}</span>
+          </p>
+          <ul className="flex flex-col gap-1">
+            {p.roles.map((role) => (
+              <li key={role} className="flex items-baseline gap-2">
+                <span aria-hidden="true" className="text-mag">-</span>
+                {role}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ),
+    },
+    { id: "stack", file: p.kind === "mobile" ? "build.gradle.kts" : "package.json", Icon: FileCode, label: "Stack", body: <Stack items={p.stack} /> },
+    { id: "enlaces", file: "links.txt", Icon: FileText, label: "Enlaces", body: <Links project={p} /> },
+  ]
+}
+
+/** Botón de cerrar de las barras de título. */
+function CloseButton({ onClose, dark }: { onClose: () => void; dark?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="Cerrar detalle"
+      className={`grid h-10 w-10 shrink-0 place-items-center transition-colors ${
+        dark ? "hover:bg-mag hover:text-black" : "hover:bg-black hover:text-white"
+      }`}
+    >
+      <X className="h-5 w-5" aria-hidden="true" />
+    </button>
+  )
+}
+
+/** Entrada en cascada del contenido: cada bloque llega 60 ms después. */
+const boot = (i: number) =>
+  ({ "data-reveal": "in", style: { "--reveal-delay": `${120 + i * 60}ms` } as CSSProperties }) as const
+
+/**
+ * Detalle de una app móvil, con la forma de un IDE de Android: a la
+ * izquierda el árbol del proyecto y el editor con toda la información, a la
+ * derecha el emulador con las capturas. El árbol y las pestañas no son
+ * decorado: llevan a cada bloque del editor.
+ */
+function IdeDetail({ project, onClose }: { project: Project; onClose: () => void }) {
+  const files = filesOf(project)
+  const shots = shotsOf(project)
+  const [active, setActive] = useState(files[0].id)
+  const [shot, setShot] = useState(0)
+
+  const go = (id: string) => {
+    setActive(id)
+    document.getElementById(`detail-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
+  return (
+    <>
+      {/* Barra de título con menú, como la de un IDE. */}
+      <div className="flex shrink-0 items-center gap-4 border-b-2 border-line bg-panel px-3 py-1.5 text-xs">
+        <span className="flex items-center gap-2 font-bold text-white">
+          <span aria-hidden="true" className="grid h-5 w-5 place-items-center bg-droid text-[0.6rem] text-black">
+            {project.title[0]}
+          </span>
+          {project.slug}
+        </span>
+        <span aria-hidden="true" className="hidden gap-4 text-dim md:flex">
+          {["File", "Edit", "View", "Code", "Build", "Run"].map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </span>
+        <span aria-hidden="true" className="ml-auto hidden items-center gap-2 border border-border px-2 py-0.5 text-dim sm:flex">
+          <span className="text-white">app</span>
+          <Play className="h-3.5 w-3.5 fill-droid text-droid" />
+        </span>
+        <CloseButton onClose={onClose} dark />
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[13rem_1fr_21rem] lg:overflow-hidden">
+        {/* Árbol del proyecto */}
+        <nav aria-label="Archivos del proyecto" className="hidden border-r-2 border-border bg-void py-3 text-sm lg:block">
+          <p className="px-3 pb-2 text-xs font-bold uppercase tracking-[0.2em] text-dim">Project</p>
+          <p className="flex items-center gap-2 px-3 py-1 text-white">
+            <Folder className="h-4 w-4 text-cyan" aria-hidden="true" />
+            {project.slug}
+          </p>
+          <ul>
+            {files.map((f) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  onClick={() => go(f.id)}
+                  aria-current={active === f.id ? "true" : undefined}
+                  className="flex w-full items-center gap-2 py-1 pr-3 pl-8 text-left text-dim transition-colors hover:bg-panel hover:text-white aria-[current=true]:bg-mag/15 aria-[current=true]:text-white"
+                >
+                  <f.Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{f.file}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Editor */}
+        <div className="flex min-h-0 flex-col lg:overflow-hidden">
+          <nav aria-label="Archivos abiertos" className="flex shrink-0 overflow-x-auto border-b-2 border-border bg-void">
+            {files.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-current={active === f.id ? "true" : undefined}
+                onClick={() => go(f.id)}
+                className="shrink-0 border-r border-border border-b-2 border-b-transparent px-3 py-1.5 text-xs text-dim transition-colors hover:text-white aria-[current=true]:border-b-mag aria-[current=true]:bg-panel aria-[current=true]:text-white"
+              >
+                {f.file}
+              </button>
+            ))}
+          </nav>
+
+          <div className="relative min-h-0 flex-1 lg:overflow-y-auto">
+            {/* Medianil con números de línea: puro decorado, corre con el texto. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 hidden w-10 overflow-hidden border-r border-border py-6 text-right text-xs leading-7 text-border select-none sm:block"
+            >
+              {Array.from({ length: 120 }, (_, i) => (
+                <div key={i} className="pr-2">
+                  {i + 1}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-8 p-6 sm:pl-16">
+              <header className="flex flex-col gap-3" {...boot(0)}>
                 <Meta project={project} />
                 <h2 id="project-detail-title" className="font-display text-xl font-bold uppercase leading-tight">
                   {project.title}
                 </h2>
                 <p className="border-l-4 border-cyan pl-4 text-md leading-snug">{project.summary}</p>
               </header>
-
-              {/* Web: la captura horizontal va a lo ancho. Móvil: el teléfono
-                  vertical va al costado del texto; arriba empujaba todo lo
-                  demás fuera de la pantalla. */}
-              {project.image && project.kind !== "mobile" && (
-                <img src={project.image} alt={`Captura de ${project.title}`} className="w-full border-2 border-line" />
-              )}
-
-              <div className="flex flex-col gap-7 sm:flex-row sm:items-start">
-                <div className="flex flex-1 flex-col gap-7">
-                  <section>
-                    <Label>Qué resuelve</Label>
-                    <p className="max-w-[65ch] text-base leading-relaxed">{project.detail}</p>
-                  </section>
-                  {project.ai && (
-                    <section>
-                      <Label>Cómo uso la IA</Label>
-                      <p className="max-w-[65ch] text-base leading-relaxed">{project.ai}</p>
-                    </section>
-                  )}
-                  {project.impact && (
-                    <section>
-                      <Label>Resultado</Label>
-                      <p className="max-w-[65ch] text-base leading-relaxed">{project.impact}</p>
-                    </section>
-                  )}
-                </div>
-                {project.image && project.kind === "mobile" && (
-                  <img
-                    src={project.image}
-                    alt={`Captura de ${project.title}`}
-                    className="mx-auto w-56 shrink-0 border-2 border-line shadow-[6px_6px_0_var(--cyan)]"
-                  />
-                )}
-              </div>
+              {files.map((f, i) => (
+                <section key={f.id} id={`detail-${f.id}`} className="scroll-mt-4" {...boot(i + 1)}>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-mag">
+                    <span className="text-dim">{"// "}</span>
+                    {f.label}
+                  </h3>
+                  {f.body}
+                </section>
+              ))}
             </div>
-
-            <aside className="flex flex-col gap-7 border-t-2 border-line bg-void p-6 sm:p-8 lg:border-t-0 lg:border-l-2">
-              <section>
-                <Label>Para</Label>
-                <p className="text-base font-bold text-cyan">{project.context}</p>
-              </section>
-              <section>
-                <Label>Mi rol</Label>
-                <ul className="flex flex-col gap-1.5 text-base">
-                  {project.roles.map((role) => (
-                    <li key={role} className="flex items-baseline gap-2">
-                      <span aria-hidden="true" className="text-mag">▸</span>
-                      {role}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <section>
-                <Label>Stack</Label>
-                <Stack items={project.stack} />
-              </section>
-              <section>
-                <Label>Enlaces</Label>
-                <Links project={project} />
-              </section>
-            </aside>
           </div>
-        </>
-      )}
+        </div>
+
+        {/* Emulador */}
+        <aside
+          aria-label="Capturas de la app"
+          className="order-first flex flex-col border-b-2 border-line bg-void lg:order-none lg:overflow-y-auto lg:border-b-0 lg:border-l-2"
+        >
+          <p className="flex items-center gap-2 border-b-2 border-border px-3 py-2 text-xs font-bold uppercase tracking-[0.15em] text-dim">
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            Running devices
+            {shots.length > 0 && (
+              <span className="ml-auto text-cyan">
+                {shot + 1}/{shots.length}
+              </span>
+            )}
+          </p>
+
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6">
+            {shots.length ? (
+              <>
+                <div
+                  className="w-40 border-4 border-line bg-black shadow-[8px_8px_0_var(--cyan)] sm:w-48 lg:w-60"
+                  {...boot(1)}
+                >
+                  <div className="flex h-5 items-center justify-center">
+                    <span className="h-1.5 w-1.5 bg-border" />
+                  </div>
+                  <img
+                    key={shots[shot]}
+                    src={shots[shot]}
+                    alt={`Captura ${shot + 1} de ${project.title}`}
+                    className="block w-full animate-in fade-in-0 slide-in-from-right-4 duration-300"
+                  />
+                  <div className="h-5" />
+                </div>
+                {shots.length > 1 && (
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShot((shot - 1 + shots.length) % shots.length)}
+                      aria-label="Captura anterior"
+                      className="btn-hard [--btn-drop:3px] grid h-10 w-10 place-items-center text-white"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    {shots.map((src, i) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setShot(i)}
+                        aria-label={`Ver captura ${i + 1}`}
+                        aria-current={i === shot ? "true" : undefined}
+                        className="h-2.5 w-2.5 border border-line transition-colors aria-[current=true]:bg-cyan"
+                      />
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => setShot((shot + 1) % shots.length)}
+                      aria-label="Captura siguiente"
+                      className="btn-hard [--btn-drop:3px] grid h-10 w-10 place-items-center text-white"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="flex aspect-[9/16] w-40 flex-col items-center justify-center gap-3 border-4 border-dashed border-border text-center text-xs text-dim lg:w-52">
+                <Smartphone className="h-8 w-8" aria-hidden="true" />
+                Capturas en camino
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {/* Barra de estado */}
+      <div aria-hidden="true" className="flex shrink-0 items-center gap-4 border-t-2 border-line bg-panel px-3 py-1 text-xs text-dim">
+        <span className={project.status === "activo" ? "text-droid" : ""}>● {project.status}</span>
+        <span>{project.year}</span>
+        <span className="hidden sm:inline">{project.stack[0]}</span>
+        <span className="ml-auto hidden sm:inline">UTF-8 · LF</span>
+      </div>
+    </>
+  )
+}
+
+/**
+ * Detalle de una web (y de backend o producto): una ventana de navegador.
+ * La captura es la página, la dirección es la demo real si existe, y al
+ * costado un panel de inspector con quién, qué rol y con qué.
+ */
+function BrowserDetail({ project, onClose }: { project: Project; onClose: () => void }) {
+  const files = filesOf(project)
+  const [story, facts] = [files.filter((f) => ["resuelve", "ia", "resultado"].includes(f.id)), files.slice(-3)]
+  const shots = shotsOf(project)
+  const [shot, setShot] = useState(0)
+  const live = !isPlaceholder(project.demo)
+  const url = live ? project.demo.replace(/^https?:\/\//, "") : `privado://${project.slug}`
+
+  return (
+    <>
+      {/* Pestaña */}
+      <div className="flex shrink-0 items-end gap-3 border-b-2 border-line bg-void px-3 pt-2">
+        <span aria-hidden="true" className="flex gap-1.5 pb-2.5">
+          <span className="h-2.5 w-2.5 bg-mag" />
+          <span className="h-2.5 w-2.5 bg-cyan" />
+          <span className="h-2.5 w-2.5 bg-line" />
+        </span>
+        <span className="flex max-w-xs min-w-0 items-center gap-2 border-2 border-b-0 border-line bg-panel px-3 py-1.5 text-xs text-white">
+          <Globe className="h-3.5 w-3.5 shrink-0 text-cyan" aria-hidden="true" />
+          <span className="truncate">{project.title}</span>
+        </span>
+        <span className="ml-auto pb-1">
+          <CloseButton onClose={onClose} dark />
+        </span>
+      </div>
+
+      {/* Barra de dirección */}
+      <div className="flex shrink-0 items-center gap-3 border-b-2 border-border bg-panel px-3 py-2 text-xs">
+        <span aria-hidden="true" className="hidden gap-2 text-dim sm:flex">
+          <ArrowLeft className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" />
+          <RotateCw className="h-4 w-4" />
+        </span>
+        <span className="flex min-w-0 flex-1 items-center gap-2 border border-border bg-void px-3 py-1.5">
+          <Lock className={`h-3.5 w-3.5 shrink-0 ${live ? "text-cyan" : "text-dim"}`} aria-hidden="true" />
+          <span className="truncate text-white">{url}</span>
+        </span>
+        {live && (
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-hard [--btn-drop:3px] flex shrink-0 items-center gap-1.5 px-3 py-1.5 font-bold uppercase tracking-[0.15em] text-white"
+          >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Abrir
+          </a>
+        )}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[1fr_21rem] lg:overflow-hidden">
+        {/* La página */}
+        <div className="lg:overflow-y-auto">
+          {shots.length > 0 && (
+            <div className="relative border-b-2 border-line bg-void">
+              <img
+                key={shots[shot]}
+                src={shots[shot]}
+                alt={`Captura ${shot + 1} de ${project.title}`}
+                className="block w-full animate-in fade-in-0 duration-500"
+              />
+              {shots.length > 1 && (
+                <div className="absolute right-3 bottom-3 flex gap-2">
+                  {shots.map((src, i) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setShot(i)}
+                      aria-label={`Ver captura ${i + 1}`}
+                      aria-current={i === shot ? "true" : undefined}
+                      className="btn-hard [--btn-drop:3px] grid h-10 w-10 place-items-center bg-void text-xs font-bold text-white"
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <div className="flex flex-col gap-8 p-6 sm:p-8">
+            <header className="flex flex-col gap-3" {...boot(0)}>
+              <Meta project={project} />
+              <h2 id="project-detail-title" className="font-display text-xl font-bold uppercase leading-tight">
+                {project.title}
+              </h2>
+              <p className="border-l-4 border-cyan pl-4 text-md leading-snug">{project.summary}</p>
+            </header>
+            {story.map((f, i) => (
+              <section key={f.id} {...boot(i + 1)}>
+                <Label>{f.label}</Label>
+                {f.body}
+              </section>
+            ))}
+          </div>
+        </div>
+
+        {/* Inspector */}
+        <aside aria-label="Ficha del proyecto" className="flex flex-col border-t-2 border-line bg-void lg:overflow-y-auto lg:border-t-0 lg:border-l-2">
+          <p aria-hidden="true" className="flex gap-4 border-b-2 border-border px-4 py-2 text-xs text-dim">
+            <span className="border-b-2 border-mag pb-0.5 text-white">Elements</span>
+            <span>Console</span>
+            <span>Network</span>
+          </p>
+          <div className="flex flex-col gap-7 p-6">
+            {facts.map((f, i) => (
+              <section key={f.id} {...boot(i + 2)}>
+                <Label>{f.label}</Label>
+                {f.body}
+              </section>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </>
+  )
+}
+
+/**
+ * El <dialog> nativo que aloja el detalle: Esc, clic fuera o la X lo
+ * cierran y el foco vuelve solo al botón que lo abrió. Se enciende y se
+ * apaga como un CRT (`.crt-dialog` en globals.css). El proyecto no se
+ * borra al cerrar: así la animación de apagado no se queda sin contenido.
+ */
+function ProjectDetail({
+  project,
+  session,
+  dialogRef,
+}: {
+  project: Project | null
+  session: number
+  dialogRef: RefObject<HTMLDialogElement | null>
+}) {
+  const close = () => dialogRef.current?.close()
+
+  return (
+    <dialog
+      ref={dialogRef}
+      // Un clic en el fondo llega al propio <dialog>: cierra.
+      onClick={(e) => e.target === e.currentTarget && close()}
+      aria-labelledby="project-detail-title"
+      className="crt-dialog m-auto h-[min(52rem,92vh)] w-[min(84rem,96vw)] flex-col overflow-hidden border-4 border-line bg-panel p-0 text-white shadow-[10px_10px_0_var(--mag)] open:flex"
+    >
+      {project &&
+        (project.kind === "mobile" ? (
+          <IdeDetail key={session} project={project} onClose={close} />
+        ) : (
+          <BrowserDetail key={session} project={project} onClose={close} />
+        ))}
     </dialog>
   )
 }
@@ -330,6 +655,8 @@ export function Projects() {
   const ref = useReveal<HTMLElement>()
   const [tab, setTab] = useState<Tab>("featured")
   const [selected, setSelected] = useState<Project | null>(null)
+  // Cuenta las aperturas: remonta el detalle para que su cascada se repita.
+  const [session, setSession] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const items = byTab(tab)
@@ -337,6 +664,7 @@ export function Projects() {
 
   const open = (project: Project) => {
     setSelected(project)
+    setSession((n) => n + 1)
     dialog.current?.showModal()
   }
 
@@ -399,7 +727,7 @@ export function Projects() {
         ))}
       </div>
 
-      <ProjectDetail project={selected} dialogRef={dialog} onClose={() => setSelected(null)} />
+      <ProjectDetail project={selected} session={session} dialogRef={dialog} />
     </section>
   )
 }

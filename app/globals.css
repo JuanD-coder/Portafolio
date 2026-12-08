@@ -596,6 +596,60 @@
   }
 }
 
+/* ============================================================
+   DIÁLOGO: ENCENDIDO DE CRT
+   Abre como un tubo que se enciende (una línea que se expande con un
+   destello) y cierra al revés. Solo transiciones: @starting-style da el
+   estado de partida y allow-discrete mantiene el <dialog> visible mientras
+   se apaga. Sin soporte, abre y cierra al instante; con movimiento
+   reducido, el interruptor global de arriba lo deja instantáneo.
+   ============================================================ */
+
+.crt-dialog {
+  clip-path: inset(50% -16px 50% -16px);
+  filter: brightness(2.5);
+  opacity: 0;
+  transition:
+    clip-path 0.45s var(--ease-out-expo),
+    filter 0.6s var(--ease-out-quint),
+    opacity 0.2s,
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+
+.crt-dialog[open] {
+  /* Margen negativo: que no se recorte la sombra sólida. */
+  clip-path: inset(-16px);
+  filter: none;
+  opacity: 1;
+}
+
+@starting-style {
+  .crt-dialog[open] {
+    clip-path: inset(50% -16px 50% -16px);
+    filter: brightness(2.5);
+    opacity: 0;
+  }
+}
+
+.crt-dialog::backdrop {
+  background: rgb(5 3 8 / 0);
+  transition:
+    background 0.3s,
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+
+.crt-dialog[open]::backdrop {
+  background: rgb(5 3 8 / 0.88);
+}
+
+@starting-style {
+  .crt-dialog[open]::backdrop {
+    background: rgb(5 3 8 / 0);
+  }
+}
+
 /* Con un <dialog> modal abierto la página de atrás no se desplaza. */
 html:has(dialog[open]) {
   overflow: hidden;

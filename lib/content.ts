@@ -114,6 +114,9 @@ export type Project = {
   /** Captura en /public/projects (16:9; las de móvil pueden ser verticales).
    *  Vacío = la tarjeta reserva el hueco con el ícono del tipo de proyecto. */
   image: string
+  /** Más capturas después de `image`, en el orden en que se recorren en el
+   *  detalle (el emulador en móvil, el navegador en web). */
+  gallery?: string[]
   /** Destacado = arriba de todo, en su propia fila. Tres a propósito: un
    *  reclutador mira 2 o 3 proyectos, y tres llenan la fila sin huecos. */
   featured: boolean
