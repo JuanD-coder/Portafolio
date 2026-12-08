@@ -9,8 +9,14 @@ export function RetroLoader() {
 
   useEffect(() => {
     // API de red (Network Information API)
-    // Se usa 'any' porque TypeScript a veces no tiene definidos estos campos experimentales
-    const connection = (navigator as any).connection || (navigator as any).mozConnection || (navigator as any).webkitConnection
+    // TypeScript no define estos campos experimentales, así que se tipan aquí
+    type NetworkInformation = { downlink: number }
+    const nav = navigator as Navigator & {
+      connection?: NetworkInformation
+      mozConnection?: NetworkInformation
+      webkitConnection?: NetworkInformation
+    }
+    const connection = nav.connection || nav.mozConnection || nav.webkitConnection
     const downlink = connection ? connection.downlink : 10 // Mbps estimado
     
     // Si la conexión es menor a 2 Mbps, reducimos drásticamente la velocidad del contador
