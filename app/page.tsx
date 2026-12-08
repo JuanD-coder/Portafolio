@@ -26,16 +26,18 @@ export default function Home() {
             componente sigue en components/retro-loader.tsx si se quiere volver. */}
         <Hero />
 
-        <Suspense fallback={<ComponentLoader name="sobre mí" />}>
-          <About />
+        {/* Orden de lectura de un reclutador: primero el trabajo, después con
+            qué está hecho y al final quién lo hizo. */}
+        <Suspense fallback={<ComponentLoader name="proyectos" />}>
+          <Projects />
         </Suspense>
 
         <Suspense fallback={<ComponentLoader name="stack" />}>
           <Skills />
         </Suspense>
 
-        <Suspense fallback={<ComponentLoader name="proyectos" />}>
-          <Projects />
+        <Suspense fallback={<ComponentLoader name="sobre mí" />}>
+          <About />
         </Suspense>
 
         <Suspense fallback={<ComponentLoader name="contacto" />}>

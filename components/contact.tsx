@@ -46,7 +46,7 @@ export function Contact() {
     <section
       id="contact"
       ref={ref}
-      className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8"
+      className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
       <SectionHeader command="ping ./contact" title="Contacto" accent="cyan" />
 

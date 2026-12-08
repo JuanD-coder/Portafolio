@@ -5,12 +5,7 @@ import { SectionHeader } from "./section-header"
 import { AndroidMascot } from "./android-mascot"
 import { useReveal } from "@/hooks/use-reveal"
 import { skillGroups } from "@/lib/content"
-import { brandIcons } from "@/lib/skill-icons"
-import { Braces, Database, type LucideIcon } from "lucide-react"
-
-/** SQL y REST no son marcas: no hay logo que tomar prestado, así que van con
- *  un ícono genérico en vez de quedarse con el rombo de relleno. */
-const genericIcons: Record<string, LucideIcon> = { SQL: Database, REST: Braces }
+import { TechIcon, techColor } from "./tech-icon"
 
 /**
  * Estructura de `develop`: un módulo con la mascota y el stack completo.
@@ -31,7 +26,7 @@ export function Skills() {
     <section
       id="skills"
       ref={ref}
-      className="relative z-10 mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8"
+      className="relative z-10 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
       <SectionHeader
         command="ls ~/skills"
@@ -66,8 +61,7 @@ export function Skills() {
                   </h3>
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {group.items.map((item) => {
-                      const brand = brandIcons[item]
-                      const Generic = genericIcons[item]
+                      const color = techColor(item)
                       return (
                         <li
                           key={item}
@@ -78,25 +72,12 @@ export function Skills() {
                           className="fill-up group/chip flex items-center gap-2 border-2 border-border px-2.5 py-1.5 text-sm font-bold text-white hover:text-black"
                           style={
                             {
-                              "--fill-color": brand?.color ?? "var(--cyan)",
-                              borderColor: brand ? `${brand.color}55` : undefined,
+                              "--fill-color": color ?? "var(--cyan)",
+                              borderColor: color ? `${color}55` : undefined,
                             } as CSSProperties
                           }
                         >
-                          {brand ? (
-                            <svg
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                              className="h-4 w-4 shrink-0 transition-colors group-hover/chip:fill-black"
-                              style={{ fill: brand.color }}
-                            >
-                              <path d={brand.path} />
-                            </svg>
-                          ) : Generic ? (
-                            <Generic aria-hidden="true" className="h-4 w-4 shrink-0 text-cyan group-hover/chip:text-black" />
-                          ) : (
-                            <span aria-hidden="true" className="diamond shrink-0 text-dim" data-filled />
-                          )}
+                          <TechIcon name={item} className="h-4 w-4 transition-colors group-hover/chip:fill-black group-hover/chip:text-black" />
                           {item}
                         </li>
                       )

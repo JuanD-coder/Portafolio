@@ -11,6 +11,7 @@ Comparar: `git diff c90d557..feat/recruiter-review` o correr ambas carpetas con 
 - S3 (MoureDev, Coderhouse, Platzi): pocos proyectos destacados (de 1 a 5), bien explicados y verificables.
 - S4 (Olsys 2026, guías de portafolio para IA 2026): decir cómo se usa y se acota la IA, no solo listar "LLMs".
 - S5 (midudev): nada de porcentajes ni niveles en las skills, y nada de enlaces o marcos "pendientes".
+- S7 (L5): "mejora el diseño como los espacios, cómo se presentan las skills de cada proyecto etc para que el reclutador entienda rápido y fácil lo que hago y la experiencia". Guía: ui-ux-pro-max (patrón portfolio-grid: Hero › Proyectos › Sobre mí › Contacto; escala tipográfica modular; 65-75 caracteres por línea).
 - S6 (los puntos 1 y 2 del análisis): el título, la descripción y la vista previa del enlace coherentes con el rol actual.
 
 ## Tasks
@@ -21,6 +22,7 @@ Comparar: `git diff c90d557..feat/recruiter-review` o correr ambas carpetas con 
 | T2 | S3 | Proyectos: bloque "Destacados" con 4 (ACC Terra, Kapy, Encuesta, Reccon); el resto va clasificado por categoría en "Más trabajo" | inline |
 | T3 | S4 | Campos `ai` e `impact` en `Project`, con la línea "IA:" y "Resultado:" en las tarjetas. Textos tomados de cada `detail`, sin inventar | inline |
 | T4 | S5 | Skills sin rombos de nivel. Contacto oculta lo que no existe (el CV). Retrato = avatar público de GitHub | inline |
+| T6 | S7 | Rediseño: orden Hero › Proyectos › Skills › Sobre mí › Contacto; hero con propuesta y pruebas en lugar del ASCII; tarjeta destacada en historia + ficha técnica; stack con logos (`components/tech-icon.tsx`, compartido con Skills); Sobre mí sin pestañas; escala tipográfica alineada a los tokens de `globals.css` | inline |
 | T5 | S6 | `metadata` con título y descripción nuevos, Open Graph y Twitter, más `app/opengraph-image.tsx` | inline |
 
 ## Supuestos a confirmar
@@ -42,3 +44,6 @@ Comparar: `git diff c90d557..feat/recruiter-review` o correr ambas carpetas con 
 - L2: no encontré material de "DevSays", ni contenido específico de Fazt Code o Píldoras Informáticas sobre portafolios. De AristiDevs solo apareció un video sin resumen.
 - L3: `pnpm lint` dio 0 errores (las 5 advertencias ya existían), `tsc` pasó limpio y `pnpm build` pasó, con la ruta `/opengraph-image` generada. La revisión visual queda pendiente.
 - L4: los efectos CRT no se tocaron. Ya son sutiles (scanlines al 10 %, viñeta al 35 %) y respetan `prefers-reduced-motion`.
+- L5 (2026-12-08): "con toda esa información, siguiendo las recomendaciones mejora el diseño como los espacios, cómo se presentan las skills de cada proyecto etc para que el reclutador entienda rápido y fácil lo que hago y la experiencia, eres libre de rediseñar, eliminar cosas no necesarias o mejorar". Después: "ayúdate de skills de diseño, composición, jerarquía, etc...".
+- L6: hallazgo: `:root` redefine `--text-lg/xl/2xl` (24/34/57 px), así que `text-xl` no es la escala de Tailwind. Jerarquía medida en el DOM: h1 72 px, h2 60, destacado 36, compacto 24. Revisado con capturas de Playwright y Edge (1440 px y 390 px). `pnpm lint` dio 0 errores, `tsc` pasó limpio y `pnpm build` pasó.
+- L7: se eliminaron el arte ASCII del hero, la pestaña Setup, las stats de RPG (`nick`, `clase`, `subclase`), `fetchData`, `tickerItems`, `kana` y los marcadores "Captura pendiente".

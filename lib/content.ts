@@ -10,9 +10,6 @@
 export const profile = {
   handle: "JuanD-coder",
   name: "Juan David",
-  /** El handle en katakana. kimu firma como キム junto a su nick latino; es
-   *  su guiño más discreto y el que no cansa a la segunda visita. */
-  kana: "フアン",
   role: "Ingeniero de software / IA",
   location: "Colombia",
   // TODO: año en que empezaste a programar. De aquí sale el "nivel" de la
@@ -47,40 +44,13 @@ export const bio = [
   "Trabajo desde Colombia, en Arch Linux, con preferencia por arquitecturas en capas, código tipado y las cosas hechas una sola vez y bien.",
 ] as const
 
-/** Bloque de stats de la ficha. Vocabulario de rol, datos reales: el "nivel"
- *  son los años programando y se calcula, no se escribe a mano. */
+/** Datos de la ficha. Solo lo que un reclutador usa: rol, experiencia,
+ *  dónde y para quién. El "nivel" se calcula, no se escribe a mano. */
 export const stats = (): ReadonlyArray<[string, string]> => [
-  ["nick", profile.kana],
-  // "nivel 5" es un guiño; "5 años" es lo que busca un reclutador.
+  ["rol", "Software / IA"],
   ["exp", `${yearsCoding()} años`],
-  ["clase", "Full-stack"],
-  ["subclase", "Android · IA"],
+  ["empresa", "Amazonian Coffee Co."],
   ["base", profile.location],
-]
-
-/** Texto de la cinta. Se repite dos veces en el DOM para que el bucle empalme. */
-export const tickerItems = [
-  "abierto a proyectos",
-  "android nativo",
-  "kotlin · jetpack compose",
-  "agentes con llms",
-  "python · fastapi",
-  "next.js · supabase",
-  "arch linux",
-  profile.location,
-] as const
-
-/** Lectura tipo `neofetch`: el formato nativo de quien vive en una terminal.
- *  Alimenta la pestaña Setup del readme. */
-export const fetchData: ReadonlyArray<[string, string]> = [
-  ["os", "Arch Linux x86_64"],
-  ["shell", "zsh"],
-  ["editor", "Android Studio / IntelliJ"],
-  ["lang", "Kotlin · Python · TypeScript"],
-  ["runtime", "Android · Node · Python"],
-  ["arch", "MVVM · Clean Architecture"],
-  ["db", "PostgreSQL · Supabase · Room"],
-  ["locale", "es_CO.UTF-8"],
 ]
 
 export type SkillGroup = {
@@ -403,8 +373,8 @@ export const projects: Project[] = [
    partida guardada, mezclando los dos idiomas como se rotula un portafolio
    de desarrollador. */
 export const navItems = [
-  { id: "about", label: "readme", desc: "Quién" },
+  { id: "projects", label: "proyectos", desc: "Qué hice" },
   { id: "skills", label: "skills", desc: "Con qué" },
-  { id: "projects", label: "projects", desc: "Qué hice" },
+  { id: "about", label: "sobre mí", desc: "Quién" },
   { id: "contact", label: "contacto", desc: "Dónde" },
 ] as const
